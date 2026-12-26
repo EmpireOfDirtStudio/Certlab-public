@@ -1,0 +1,17 @@
+{
+  "name": "CertGuard Compliance",
+  "short_name": "CertGuard",
+  "description": "Audit-ready license, COI, and device expiration tracking for Med Spas.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#0f1724",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
