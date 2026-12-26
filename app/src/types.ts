@@ -1,4 +1,4 @@
-export type StorefrontId = 'med-spa' | 'dental-vet' | 'salon-tattoo';
+export type StorefrontId = 'med-spa' | 'architecture' | 'dental-vet' | 'salon-tattoo';
 
 export type ItemCategory = 'person' | 'asset';
 
