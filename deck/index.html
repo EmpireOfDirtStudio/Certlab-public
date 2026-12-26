@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CertGuard — Executive Concept Deck (Med Spa Compliance SaaS)</title>
+<style>
+  :root {
+    --studio: #0b0f16;
+    --studio-bar: #111824;
+    --studio-border: rgba(255,255,255,0.08);
+    --dark-slide: #0f1724;
+    --dark-panel: #162033;
+    --white: #ffffff;
+    --alabaster: #f6f8fb;
+    --line: #e3e8ef;
+    --line-strong: #cfd7e3;
+    --ink: #0f1a2a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --muted-2: #94a3b8;
+    --navy: #13233a;
+    --accent: #2155cd;
+    --accent-soft: #eef3fd;
+    --teal: #0f766e;
+    --teal-soft: #e6f4f1;
+    --amber: #b45309;
+    --amber-soft: #fef3e2;
+    --red: #b91c1c;
+    --red-soft: #fdecec;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--studio);
+    color: var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  /* Studio Shell */
+  .shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .studio-top {
+    height: 48px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--studio-bar);
+    border-bottom: 1px solid var(--studio-border);
+    color: #cbd5e1;
+    font-size: 12px;
+  }
+  .studio-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: #f1f5f9;
+    letter-spacing: -0.01em;
+  }
+  .studio-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .s-btn {
+    border: 1px solid var(--studio-border);
+    background: rgba(255,255,255,0.04);
+    color: #e2e8f0;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .s-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.18); }
+  .s-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .s-btn.primary:hover { background: #1d4bb8; }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 26px 24px 22px;
+  }
+  .deck-frame {
+    width: 100%;
+    max-width: 1220px;
+    position: relative;
+  }
+
+  /* 16:9 Slide */
+  .slide {
+    display: none;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--white);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.52), 0 0 0 1px rgba(255,255,255,0.06);
+    flex-direction: column;
+  }
+  .slide.active {
+    display: flex;
+    animation: slideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.996); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .slide.dark {
+    background: var(--dark-slide);
+    color: #f1f5f9;
+  }
+  .slide-pad {
+    padding: 46px 56px 36px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .slide-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+    gap: 16px;
+  }
+  .slide.dark .slide-head { border-bottom-color: rgba(255,255,255,0.1); }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .slide.dark .eyebrow { color: #7aa2ff; }
+  .title {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .slide.dark .title { color: #f8fafc; }
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 340px;
+    text-align: right;
+  }
+  .slide-foot {
+    height: 36px;
+    padding: 0 56px;
+    border-top: 1px solid var(--line);
+    background: var(--alabaster);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .slide.dark .slide-foot {
+    background: rgba(0,0,0,0.2);
+    border-top-color: rgba(255,255,255,0.08);
+    color: #94a3b8;
+  }
+
+  /* Studio Bottom Bar */
+  .studio-bottom {
+    height: 50px;
+    padding: 0 22px;
+    background: var(--studio-bar);
+    border-top: 1px solid var(--studio-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #94a3b8;
+    font-size: 12px;
+  }
+  .dots-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .d-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.18);
+    border: 0;
+    cursor: pointer;
+    padding: 0;
+    transition: width 0.2s, background 0.2s;
+  }
+  .d-dot.active { width: 22px; background: #60a5fa; }
+
+  /* Cover Slide */
+  .cover-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 82% 24%, rgba(33, 85, 205, 0.22), transparent 46%),
+      radial-gradient(circle at 18% 82%, rgba(15, 118, 110, 0.12), transparent 42%),
+      linear-gradient(135deg, #0d1522 0%, #101b2e 55%, #0c1320 100%);
+  }
+  .cover-grid {
+    position: absolute;
+    inset: 0;
+    opacity: 0.08;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.7) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.7) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(circle at 75% 40%, black 0%, transparent 72%);
+  }
+  .cover-content {
+    position: relative;
+    z-index: 2;
+    padding: 58px 66px 46px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cover-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #fff;
+  }
+  .mark-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: #2155cd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(33,85,205,0.45);
+  }
+  .cover-h1 {
+    font-size: 54px;
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    color: #f8fafc;
+    max-width: 780px;
+  }
+  .cover-h1 span { color: #8ab4ff; }
+  .cover-sub {
+    margin-top: 22px;
+    font-size: 17px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    max-width: 600px;
+    font-weight: 400;
+  }
+  .cover-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .cover-meta strong { color: #e2e8f0; font-weight: 600; }
+
+  /* Generic Slide Layouts */
+  .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; flex: 1; min-height: 0; }
+  .split-60-40 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 34px; flex: 1; min-height: 0; }
+  .split-40-60 { display: grid; grid-template-columns: 0.92fr 1.25fr; gap: 34px; flex: 1; min-height: 0; }
+  .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .cols-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+  .stat-row {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 24px;
+  }
+  .stat-item {
+    border-left: 2px solid var(--accent);
+    padding-left: 20px;
+  }
+  .stat-num {
+    font-size: 42px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--ink);
+  }
+  .stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .stat-desc {
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-top: 3px;
+  }
+
+  /* Editorial Table (Slide 5) */
+  .ed-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .ed-table th {
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 12px 12px;
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .ed-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .ed-table tr:last-child td { border-bottom: 0; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill.high { background: var(--red-soft); color: var(--red); }
+  .pill.med { background: var(--amber-soft); color: var(--amber); }
+  .pill.ok { background: var(--teal-soft); color: var(--teal); }
+  .pill.blue { background: var(--accent-soft); color: var(--accent); }
+  .dot-ind { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .sev-bar {
+    height: 6px;
+    background: var(--alabaster);
+    border-radius: 99px;
+    overflow: hidden;
+    width: 110px;
+    margin-top: 5px;
+  }
+  .sev-fill { height: 100%; background: var(--navy); border-radius: 99px; }
+
+  /* Feature list (Slide 6) */
+  .pillar {
+    display: flex;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pillar:last-child { border-bottom: 0; }
+  .pillar-ic {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .pillar h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .pillar p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+  .boundary-box {
+    background: var(--dark-slide);
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .b-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12.5px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .b-row:last-child { border-bottom: 0; }
+
+  /* Realistic macOS Desktop Mockup (Slide 7) */
+  .mac-window {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 22px 48px rgba(15, 23, 42, 0.14);
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .mac-chrome {
+    height: 34px;
+    background: #eef2f6;
+    border-bottom: 1px solid #dbe3ec;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #475569;
+  }
+  .tl { display: flex; gap: 6px; align-items: center; }
+  .tl span { width: 10px; height: 10px; border-radius: 50%; }
+  .mac-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 188px 1fr;
+    min-height: 0;
+  }
+  .mac-side {
+    background: #0f1724;
+    color: #cbd5e1;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+  }
+  .mac-clinic {
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 7px;
+    margin-bottom: 16px;
+  }
+  .mac-nav-it {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    color: #94a3b8;
+    margin-bottom: 2px;
+  }
+  .mac-nav-it.on { background: #2155cd; color: #fff; font-weight: 500; }
+  .mac-main {
+    padding: 18px 22px;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+  }
+  .mac-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .search-box {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 210px;
+  }
+  .f-pills { display: flex; gap: 4px; }
+  .f-pill {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .f-pill.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .kpi-c {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .app-table-wrap {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    flex: 1;
+  }
+  .app-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .app-table th {
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: #f4f6f9;
+    border-bottom: 1px solid var(--line);
+  }
+  .app-table td { padding: 9px 12px; border-bottom: 1px solid #eef2f6; }
+  .app-table tr:last-child td { border-bottom: 0; }
+  .avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 8px;
+    background: #e2e8f0;
+    color: #1e293b;
+    flex-shrink: 0;
+  }
+  .name-cell { display: flex; align-items: center; font-weight: 600; color: var(--ink); }
+  .mini-act {
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .mini-act:hover { text-decoration: underline; }
+  .mac-toast {
+    display: none;
+    background: #0f1724;
+    color: #e2e8f0;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    align-self: flex-end;
+  }
+
+  /* Dual iPhone Mockups (Slide 8) */
+  .phones-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+    flex: 1;
+  }
+  .iphone {
+    width: 256px;
+    height: 468px;
+    border-radius: 34px;
+    background: #0d1420;
+    padding: 10px;
+    box-shadow: 0 24px 50px rgba(15, 23, 42, 0.22), inset 0 0 0 1px rgba(255,255,255,0.14);
+    flex-shrink: 0;
+  }
+  .iphone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 25px;
+    background: #f8fafc;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .ip-status {
+    height: 28px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 600;
+    color: #0f172a;
+    background: #fff;
+  }
+  .ip-island {
+    width: 68px;
+    height: 16px;
+    border-radius: 99px;
+    background: #0d1420;
+  }
+  .ip-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .ip-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .doc-thumb {
+    height: 112px;
+    background: linear-gradient(180deg, #fff 0%, #f1f5f9 100%);
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+  .doc-line { height: 5px; background: #cbd5e1; border-radius: 3px; }
+  .doc-stamp {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--teal);
+    border: 1.5px solid var(--teal);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* Flow Diagram (Slide 7b / Step Flow) */
+  .flow-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    position: relative;
+    margin-top: 12px;
+  }
+  .flow-step {
+    background: var(--alabaster);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 22px 20px;
+    position: relative;
+  }
+  .flow-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+  .flow-step h4 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+  .flow-step p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .flow-time {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  /* Pricing Slide */
+  .bill-switch {
+    display: inline-flex;
+    background: var(--alabaster);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 3px;
+  }
+  .bs-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .bs-btn.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .price-card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 22px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .price-card.featured {
+    border: 2px solid var(--accent);
+    background: #fafcff;
+    box-shadow: 0 12px 30px rgba(33,85,205,0.08);
+  }
+  .p-amt { font-size: 36px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); }
+  .p-list { list-style: none; margin: 14px 0 0; font-size: 12px; color: var(--ink-2); }
+  .p-list li { padding: 5px 0; border-bottom: 1px solid #eef2f6; }
+  .p-list li:last-child { border-bottom: 0; }
+
+  .mrr-bar-box {
+    background: var(--alabaster);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 28px;
+    align-items: center;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  /* Overview Modal */
+  .overview-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(11, 15, 22, 0.96);
+    padding: 34px;
+    overflow-y: auto;
+  }
+  .overview-modal.open { display: block; }
+  .ov-grid {
+    max-width: 1180px;
+    margin: 24px auto 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+  }
+  .ov-tile {
+    background: #162033;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 16px;
+    color: #e2e8f0;
+    text-align: left;
+    cursor: pointer;
+    aspect-ratio: 16 / 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .ov-tile:hover { border-color: #60a5fa; transform: translateY(-2px); }
+  .ov-tile.current { border: 2px solid #60a5fa; }
+
+  /* Print PDF */
+  @media print {
+    body, .shell { background: #fff; }
+    .studio-top, .studio-bottom, .overview-modal { display: none !important; }
+    .stage { padding: 0; display: block; }
+    .deck-frame { max-width: none; }
+    .slide {
+      display: flex !important;
+      page-break-after: always;
+      box-shadow: none;
+      border-radius: 0;
+      width: 100vw;
+      height: 100vh;
+      aspect-ratio: auto;
+    }
+  }
+
+  /* Responsive fallback */
+  @media (max-width: 980px) {
+    .slide { aspect-ratio: auto; min-height: 520px; }
+    .slide-pad { padding: 26px 22px; }
+    .cover-content { padding: 34px 26px; }
+    .cover-h1 { font-size: 32px; }
+    .split-2, .split-60-40, .split-40-60, .cols-3, .cols-4, .flow-grid, .mrr-bar-box { grid-template-columns: 1fr; }
+    .mac-body { grid-template-columns: 1fr; }
+    .mac-side { display: none; }
+    .kpi-strip { grid-template-columns: 1fr 1fr; }
+    .phones-stage { flex-direction: column; }
+    .ov-grid { grid-template-columns: repeat(2, 1fr); }
+    .slide-foot { padding: 0 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- Studio Top Header -->
+  <div class="studio-top">
+    <div class="studio-brand">
+      <div class="mark-box" style="width:24px;height:24px;border-radius:6px;box-shadow:none">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <span>CertGuard</span>
+      <span style="color:#64748b;font-weight:400">/ Executive Concept Deck</span>
+    </div>
+    <div class="studio-actions">
+      <button id="ovBtn" class="s-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Slides
+      </button>
+      <button id="fsBtn" class="s-btn">Fullscreen</button>
+      <button id="printBtn" class="s-btn primary">Print / PDF</button>
+    </div>
+  </div>
+
+  <!-- Presentation Stage -->
+  <div class="stage">
+    <div class="deck-frame">
+
+      <!-- SLIDE 01: COVER -->
+      <section class="slide dark active" data-title="Cover">
+        <div class="cover-bg"></div>
+        <div style="position:absolute;top:0;right:0;bottom:0;width:54%;background:url('hero_medspa_1798244465219.jpg') center/cover no-repeat;opacity:0.42;filter:saturate(0.75) contrast(1.05);"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(90deg, #0d1522 38%, rgba(13,21,34,0.78) 64%, rgba(13,21,34,0.28) 100%);"></div>
+        <div class="cover-grid"></div>
+        <div class="cover-content">
+          <div class="cover-logo">
+            <div class="mark-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </div>
+            CertGuard
+          </div>
+
+          <div>
+            <div class="eyebrow" style="color:#8ab4ff;margin-bottom:16px">Concept Brief · B2B Micro-SaaS Platform</div>
+            <h1 class="cover-h1">Compliance clarity for modern <span>Med Spas</span> — built to scale across every niche.</h1>
+            <p class="cover-sub">A desktop and mobile compliance tracker that eliminates expired licenses, malpractice gaps, and audit scrambles—powered by one shared engine engineered to serve underserved Tier 2 verticals.</p>
+          </div>
+
+          <div class="cover-meta">
+            <div><strong>LAUNCH VERTICAL:</strong> Independent Med Spas &amp; Aesthetic Clinics</div>
+            <div><strong>MODEL:</strong> Flat Size-Band Subscription ($59–$179/mo)</div>
+            <div><strong>WORKING DECK · 2026</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 02: EXECUTIVE THESIS -->
+      <section class="slide" data-title="Executive Thesis">
+        <div class="slide-pad">
+          <div class="slide-head">
+            <div>
+              <div class="eyebrow">01 · Executive Thesis</div>
+              <div class="title">Why this business works—and why Med Spas go first</div>
+            </div>
+            <div class="subtitle">Balanced across easiest entry, least competition, and highest monthly pay.</div>
+          </div>
+
+          <div class="split-60-40" style="align-items:center">
+            <div style="display:flex;flex-direction:column;gap:22px;padding-right:18px">
+              <p style="font-size:21px;font-weight:500;line-height:1.42;letter-spacing:-0.015em;color:var(--ink)">
+                Most small compliance problems aren't solved by giant enterprise suites. They're stuck in spreadsheets because the right-sized tool doesn't exist.
+              </p>
+              <p style="font-size:14px;color:var(--muted);line-height:1.65">
+                Med spas sit directly at the intersection of <strong>clinic-grade stakes</strong> and <strong>owner-operated speed</strong>. A single lapsed injector license, malpractice policy, or laser permit can halt high-margin revenue—yet most 5–15 person clinics are priced out of hospital credentialing platforms and ignored by their booking apps.
+              </p>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:12px;border-top:1px solid var(--line)">
+                <div>
+                  <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)">Cross-Platform</div>
+                  <div style="font-size:13px;font-weight:600;margin-top:3px">Desktop + Mobile Web / PWA</div>
+                </div>
+                <div>
+                  <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)">Core Wedge</div>
+                  <div style="font-size:13px;font-weight:600;margin-top:3px">No-Login Upload + AI Date Read</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-row">
+              <div class="stat-item">
+                <div class="stat-num tabular">$99<span style="font-size:20px;color:var(--muted)">/mo</span></div>
+                <div class="stat-label">Target Blended ARPU</div>
+                <div class="stat-desc">100 clinics = $9,900 MRR / $118,800 ARR with minimal hosting cost.</div>
+              </div>
+              <div class="stat-item" style="border-left-color:var(--teal)">
+                <div class="stat-num tabular">~80%</div>
+                <div class="stat-label">Shared Codebase Reuse</div>
+                <div class="stat-desc">Same core engine powers Med Spas, Dental/Vet, Salons, and Venues.</div>
+              </div>
+              <div class="stat-item" style="border-left-color:var(--navy)">
+                <div class="stat-num">Zero</div>
+                <div class="stat-label">Patient Data / HIPAA Scope</div>
+                <div class="stat-desc">Tracks business, staff, and device records only—clean legal boundary.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot"><span>CertGuard · Concept Brief</span><span>02 / 10</span></div>
+      </section>
+
+      <!-- SLIDE 03: MARKET POSITIONING MATRIX -->
+      <section class="slide" data-title="Market Sweet Spot">
+        <div class="slide-pad">
+          <div class="slide-head">
+            <div>
+              <div class="eyebrow">02 · Market Selection</div>
+              <div class="title">Tier 2 Competitive Positioning Matrix</div>
+            </div>
+            <div class="subtitle">Mapping ease of entry and open market gap against monthly willingness to pay.</div>
+          </div>
+
+          <div class="split-60-40" style="align-items:center">
+            <div>
+              <svg viewBox="0 0 600 340" style="width:100%;height:auto;display:block">
+                <defs>
+                  <linearGradient id="sweetGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#2155cd" stop-opacity="0.11"/>
+                    <stop offset="100%" stop-color="#2155cd" stop-opacity="0.03"/>
+                  </linearGradient>
+                </defs>
+                <!-- Plot Box -->
+                <rect x="74" y="22" width="500" height="258" fill="#fafbfd" stroke="#dce3ec" stroke-width="1"/>
+                <!-- Sweet Spot Quadrant -->
+                <rect x="324" y="22" width="250" height="129" fill="url(#sweetGrad)"/>
+                <text x="562" y="42" text-anchor="end" font-size="10.5" font-weight="700" fill="#2155cd" letter-spacing="1.2">TARGET ZONE</text>
+                <!-- Crosshairs -->
+                <line x1="324" y1="22" x2="324" y2="280" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+                <line x1="74" y1="151" x2="574" y2="151" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+
+                <!-- Y labels -->
+                <text x="64" y="40" text-anchor="end" font-size="11" fill="#64748b">$150+</text>
+                <text x="64" y="155" text-anchor="end" font-size="11" fill="#64748b">$90</text>
+                <text x="64" y="274" text-anchor="end" font-size="11" fill="#64748b">$35</text>
+
+                <!-- Axis Titles -->
+                <text x="324" y="318" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">Easiest Entry &amp; Least Competition  →</text>
+                <text x="20" y="151" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155" transform="rotate(-90 20 151)">Monthly Willingness to Pay  →</text>
+
+                <!-- Bubbles -->
+                <circle cx="145" cy="222" r="16" fill="#94a3b8" fill-opacity="0.24" stroke="#64748b" stroke-width="1.2"/>
+                <text x="145" y="252" text-anchor="middle" font-size="11" fill="#475569">Auto / Machine Shops</text>
+
+                <circle cx="248" cy="182" r="17" fill="#94a3b8" fill-opacity="0.22" stroke="#64748b" stroke-width="1.2"/>
+                <text x="248" y="213" text-anchor="middle" font-size="11" fill="#475569">HOAs</text>
+
+                <circle cx="342" cy="162" r="19" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="1.3"/>
+                <text x="342" y="196" text-anchor="middle" font-size="11" fill="#0f172a">Food Truck Parks</text>
+
+                <circle cx="430" cy="196" r="21" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="1.3"/>
+                <text x="430" y="232" text-anchor="middle" font-size="11" fill="#0f172a">Event Venues</text>
+
+                <circle cx="512" cy="230" r="25" fill="#0f766e" fill-opacity="0.2" stroke="#0f766e" stroke-width="1.6"/>
+                <text x="512" y="268" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">Salons / Tattoo</text>
+
+                <circle cx="378" cy="76" r="23" fill="#2155cd" fill-opacity="0.14" stroke="#2155cd" stroke-width="1.5"/>
+                <text x="344" y="80" text-anchor="end" font-size="11" font-weight="500" fill="#0f172a">Dental / Vet / Chiro</text>
+
+                <!-- Highlight: Med Spas -->
+                <circle cx="468" cy="96" r="36" fill="#2155cd" fill-opacity="0.12" stroke="#2155cd" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <circle cx="468" cy="96" r="26" fill="#2155cd" fill-opacity="0.24" stroke="#2155cd" stroke-width="2.4"/>
+                <circle cx="468" cy="96" r="5" fill="#2155cd"/>
+                <text x="468" y="144" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2155cd">Med Spas</text>
+              </svg>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted)">Scorecard Summary</div>
+              <table class="ed-table" style="font-size:12.5px">
+                <thead>
+                  <tr><th>Vertical</th><th>Entry</th><th>Gap</th><th>Pay</th></tr>
+                </thead>
+                <tbody>
+                  <tr style="background:var(--accent-soft)"><td><strong style="color:var(--accent)">Med Spas</strong></td><td>High</td><td>High</td><td class="tabular"><strong>$79–$129</strong></td></tr>
+                  <tr><td>Salons / Tattoo</td><td>Very High</td><td>Very High</td><td class="tabular">$39–$79</td></tr>
+                  <tr><td>Dental / Vet / Chiro</td><td>Medium</td><td>High</td><td class="tabular">$79–$149</td></tr>
+                  <tr><td>Event Venues</td><td>High</td><td>Medium</td><td class="tabular">$49–$99</td></tr>
+                  <tr><td>Food Truck Parks</td><td>Med-High</td><td>Med-High</td><td class="tabular">$49–$129</td></tr>
+                  <tr><td class="muted">Auto / Machine</td><td class="muted">Low</td><td class="muted">Low</td><td class="tabular muted">$15–$79</td></tr>
+                </tbody>
+              </table>
+              <p style="font-size:12px;color:var(--muted);line-height:1.5;padding-top:4px">
+                <strong>Takeaway:</strong> Salons win on pure ease; Dental/Vet win slightly on max price. <strong>Med Spas blend both</strong>—aesthetic-studio outreach with medical-clinic revenue.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot"><span>CertGuard · Market Selection</span><span>03 / 10</span></div>
+      </section>
+
+      <!-- SLIDE 04: THE PRICING GAP -->
+      <section class="slide" data-title="Pricing Gap">
+        <div class="slide-pad">
+          <div class="slide-head">
+            <div>
+              <div class="eyebrow">03 · Competitive White Space</div>
+              <div class="title">The Missing Middle in Clinic Compliance Pricing</div>
+            </div>
+            <div class="subtitle">Monthly software spend for a typical 10-provider independent med spa.</div>
+          </div>
+
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px">
+            <svg viewBox="0 0 980 280" style="width:100%;height:auto;display:block">
+              <!-- Axis scale $0 to $900 -->
+              <line x1="250" y1="24" x2="940" y2="24" stroke="#e2e8f0"/>
+              <line x1="250" y1="24" x2="250" y2="248" stroke="#0f172a" stroke-width="1.2"/>
+              <!-- vertical ticks -->
+              <line x1="403" y1="24" x2="403" y2="248" stroke="#eef2f6"/>
+              <line x1="556" y1="24" x2="556" y2="248" stroke="#eef2f6"/>
+              <line x1="710" y1="24" x2="710" y2="248" stroke="#eef2f6"/>
+              <line x1="863" y1="24" x2="863" y2="248" stroke="#eef2f6"/>
+              <text x="250" y="268" text-anchor="middle" font-size="11" fill="#64748b">$0</text>
+              <text x="403" y="268" text-anchor="middle" font-size="11" fill="#64748b">$200</text>
+              <text x="556" y="268" text-anchor="middle" font-size="11" fill="#64748b">$400</text>
+              <text x="710" y="268" text-anchor="middle" font-size="11" fill="#64748b">$600</text>
+              <text x="863" y="268" text-anchor="middle" font-size="11" fill="#64748b">$800/mo</text>
+
+              <!-- Highlight column for CertGuard $59-$179 -->
+              <rect x="295" y="24" width="92" height="224" fill="#2155cd" fill-opacity="0.08"/>
+              <line x1="295" y1="24" x2="295" y2="248" stroke="#2155cd" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+              <line x1="387" y1="24" x2="387" y2="248" stroke="#2155cd" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+
+              <!-- Row 1 -->
+              <text x="234" y="60" text-anchor="end" font-size="12.5" font-weight="600" fill="#0f172a">Spreadsheets / Calendar</text>
+              <text x="234" y="76" text-anchor="end" font-size="10.5" fill="#64748b">Manual chasing, high error risk</text>
+              <rect x="250" y="50" width="12" height="24" rx="4" fill="#94a3b8"/>
+              <text x="272" y="66" font-size="11" fill="#64748b">Free (costs staff hours)</text>
+
+              <!-- Row 2 -->
+              <text x="234" y="106" text-anchor="end" font-size="12.5" font-weight="600" fill="#0f172a">Basic Reminder Trackers</text>
+              <text x="234" y="122" text-anchor="end" font-size="10.5" fill="#64748b">No magic links, no clinic presets</text>
+              <rect x="252" y="96" width="36" height="24" rx="4" fill="#64748b"/>
+              <text x="298" y="112" font-size="11" fill="#475569">$1 – $49/mo</text>
+
+              <!-- Row 3: CertGuard -->
+              <text x="234" y="152" text-anchor="end" font-size="13" font-weight="700" fill="#2155cd">CertGuard (Target Band)</text>
+              <text x="234" y="168" text-anchor="end" font-size="10.5" fill="#2155cd">Flat size-bands · AI OCR · Audit PDF</text>
+              <rect x="295" y="142" width="92" height="26" rx="5" fill="#2155cd"/>
+              <text x="398" y="159" font-size="12" font-weight="700" fill="#2155cd">$59 – $179/mo flat</text>
+
+              <!-- Row 4 -->
+              <text x="234" y="198" text-anchor="end" font-size="12.5" font-weight="600" fill="#0f172a">Per-Provider Credentialing</text>
+              <text x="234" y="214" text-anchor="end" font-size="10.5" fill="#64748b">$25–$79 × 10 providers</text>
+              <rect x="441" y="188" width="415" height="24" rx="4" fill="#334155"/>
+              <text x="866" y="204" font-size="11" fill="#334155">$250 – $790/mo</text>
+
+              <!-- Row 5 -->
+              <text x="234" y="240" text-anchor="end" font-size="12.5" font-weight="600" fill="#0f172a">Full Suites / Managed</text>
+              <text x="234" y="254" text-anchor="end" font-size="10.5" fill="#64748b">Built for hospitals &amp; large DSOs</text>
+              <rect x="632" y="226" width="295" height="24" rx="4" fill="#0f172a"/>
+              <text x="622" y="242" text-anchor="end" font-size="11" font-weight="600" fill="#0f172a">$499 – $1,200+/mo</text>
+            </svg>
+
+            <div class="cols-3" style="padding-top:16px;border-top:1px solid var(--line)">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--ink)">Booking Apps Don't Solve It</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px">Zenoti, Boulevard, and Aesthetic Record focus on scheduling, charting, and sales—not chasing expiring certs.</div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--ink)">Per-Seat Pricing Backfires</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px">Clinics hate paying an extra $49/month every time they onboard a part-time 1099 injector.</div>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--accent)">Our Unfair Simplicity</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px">One flat size-band bill, magic links with zero staff training, and day-one Med Spa checklists.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot"><span>CertGuard · Competitive Landscape</span><span>04 / 10</span></div>
+      </section>
+
+      <!-- SLIDE 05: THE MED SPA REALITY -->
+      <section class="slide" data-title="Med Spa Pain Points">
+        <div class="slide-pad">
+          <div class="slide-head">
+            <div>
+              <div class="eyebrow">04 · Problem Definition</div>
+              <div class="title">Five Compliance Failures Inside Independent Med Spas</div>
+            </div>
+            <div class="subtitle">Regulated like a medical facility, usually run without a compliance manager.</div>
+          </div>
+
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+            <table class="ed-table">
+              <thead>
+                <tr>
+                  <th style="width:24%">Compliance Area</th>
+                  <th style="width:42%">What Breaks Today</th>
+                  <th style="width:16%">Risk Severity</th>
+                  <th style="width:18%">Primary Consequence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>01 · Staff Licenses &amp; Certs</strong><div style="font-size:11px;color:var(--muted)">MD, NP, PA, RN, Esthetician</div></td>
+                  <td style="color:var(--ink-2)">Staggered annual &amp; biennial renewal dates tracked in spreadsheets, sticky notes, or inbox folders.</td>
+                  <td><span class="pill high"><span class="dot-ind"></span>Critical</span><div class="sev-bar"><div class="sev-fill" style="width:94%;background:var(--red)"></div></div></td>
+                  <td style="font-size:12px;color:var(--muted)">Board fines, halted services</td>
+                </tr>
+                <tr>
+                  <td><strong>02 · Medical Director Docs</strong><div style="font-size:11px;color:var(--muted)">Protocols &amp; standing orders</div></td>
+                  <td style="color:var(--ink-2)">Collaborating/supervision agreements expire silently or go outdated when a director rotates off.</td>
+                  <td><span class="pill high"><span class="dot-ind"></span>Critical</span><div class="sev-bar"><div class="sev-fill" style="width:90%;background:var(--red)"></div></div></td>
+                  <td style="font-size:12px;color:var(--muted)">Unlicensed practice risk</td>
+                </tr>
+                <tr>
+                  <td><strong>03 · 1099 Malpractice Gaps</strong><div style="font-size:11px;color:var(--muted)">Independent injectors</div></td>
+                  <td style="color:var(--ink-2)">Contractors carry separate policies. Clinics have no live proof that coverage didn't lapse mid-year.</td>
+                  <td><span class="pill high"><span class="dot-ind"></span>High</span><div class="sev-bar"><div class="sev-fill" style="width:84%;background:var(--amber)"></div></div></td>
+                  <td style="font-size:12px;color:var(--muted)">Denied claim, personal liability</td>
+                </tr>
+                <tr>
+                  <td><strong>04 · Lasers &amp; Safety Logs</strong><div style="font-size:11px;color:var(--muted)">IPL, RF, LSO, CPR, OSHA</div></td>
+                  <td style="color:var(--ink-2)">Device registrations, annual calibrations, bloodborne certs, and clinic permits scattered across paper binders.</td>
+                  <td><span class="pill med"><span class="dot-ind"></span>High</span><div class="sev-bar"><div class="sev-fill" style="width:76%;background:var(--amber)"></div></div></td>
+                  <td style="font-size:12px;color:var(--muted)">Failed equipment inspection</td>
+                </tr>
+                <tr>
+                  <td><strong>05 · Audit Scramble</strong><div style="font-size:11px;color:var(--muted)">State board / insurer review</div></td>
+                  <td style="color:var(--ink-2)">Managers lose half a day digging through text messages, email attachments, and filing cabinets during walk-ins.</td>
+                  <td><span class="pill med"><span class="dot-ind"></span>Operational</span><div class="sev-bar"><div class="sev-fill" style="width:68%;background:var(--navy)"></div></div></td>
+                  <td style="font-size:12px;color:var(--muted)">Lost staff hours, poor optics</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="slide-foot"><span>CertGuard · Problem Definition</span><span>05 / 10</span></div>
+      </section>
+
+      <!-- SLIDE 06: SOLUTION & BOUNDARIES -->
+      <section class="slide" data-title="Solution & Scope">
+        <div class="slide-pad">
+          <div class="slide-head">
+            <div>
+              <div class="eyebrow">05 · Product Solution</div>
+              <div class="title">Four Core Pillars. One Clean Liability Boundary.</div>
+            </div>
+            <div class="subtitle">Designed to be learned in five minutes with zero staff onboarding.</div>
+          </div>
+
+          <div class="split-60-40">
+            <div>
+              <div class="pillar">
+                <div class="pillar-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg></div>
+                <div>
+                  <h4>Live Green / Yellow / Red Status Board</h4>
+                  <p>One executive view across every provider, 1099 contractor, room, and device—accessible from desktop or phone in seconds.</p>
+                </div>
+              </div>
+              <div class="pillar">
+                <div class="pillar-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+                <div>
+                  <h4>No-Login Magic Upload Links</h4>
+                  <p>Automated reminders at 30 / 14 / 7 / 1 days out deliver a secure one-tap link. Staff upload from phone or computer with zero passwords.</p>
+                </div>
+              </div>
+              <div class="pillar">
+                <div class="pillar-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg></div>
+                <div>
+                  <h4>AI Expiration Date Extraction</h4>
+                  <p>Reads PDFs and camera scans automatically, asks the uploader to verify the detected date, and queues for 1-click admin approval.</p>
+                </div>
+              </div>
+              <div class="pillar">
+                <div class="pillar-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
+                <div>
+                  <h4>1-Click Audit Packet Export</h4>
+                  <p>Instant timestamped ZIP/PDF binder containing every active credential, permit, and device log for inspectors or insurers.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="boundary-box">
+              <div>
+                <div style="font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#8ab4ff;margin-bottom:8px">Architectural Discipline</div>
+                <div style="font-size:18px;font-weight:600;color:#fff;margin-bottom:16px">What We Deliberately Exclude in V1</div>
+                <div class="b-row"><span style="color:#f87171;font-weight:700">✕</span><div><strong style="color:#fff">No patient records or EMR.</strong> Zero protected health information means zero HIPAA infrastructure drag.</div></div>
+                <div class="b-row"><span style="color:#f87171;font-weight:700">✕</span><div><strong style="color:#fff">No booking or POS replacement.</strong> Coexists peacefully beside Boulevard, Zenoti, or Mangomint.</div></div>
+                <div class="b-row"><span style="color:#f87171;font-weight:700">✕</span><div><strong style="color:#fff">No legal compliance guarantees.</strong> Tracks the exact documents &amp; dates the clinic configures.</div></div>
+                <div class="b-row"><span style="color:#f87171;font-weight:700">✕</span><div><strong style="color:#fff">No staff logins or training.</strong> Magic links eliminate the #1 adoption barrier in busy clinics.</div></div>
+              </div>
+              <div style="padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);font-size:11.5px;color:#94a3b8">
+                Result: Faster build, lower operating cost, cleaner risk profile.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot"><span>CertGuard · Solution &amp; Scope</span><span>06 / 10</span></div>
+      </section>
+
+      <!-- SLIDE 07: DESKTOP APP UI -->
+      <section class="slide" data-title="Desktop Interface">
+        <div class="slide-pad" style="padding-bottom:26px">
+          <div class="slide-head" style="margin-bottom:16px;padding-bottom:12px">
+            <div>
+              <div class="eyebrow">06 · Product Preview — Desktop Application</div>
+              <div class="title" style="font-size:24px">Manager Workspace (Browser &amp; Installable Mac/Windows App)</div>
+            </div>
+            <div class="subtitle">Live interactive preview — filter rows or trigger a reminder link.</div>
+          </div>
+
+          <div class="mac-window">
+            <div class="mac-chrome">
+              <div class="tl">
+                <span style="background:#ff5f57"></span>
+                <span style="background:#febc2e"></span>
+                <span style="background:#28c840"></span>
+                <span style="margin-left:10px;font-weight:600;color:#334155">CertGuard Desktop</span>
+                <span style="color:#94a3b8">— app.certguard.io</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:10.5px">
+                <span style="color:var(--teal);font-weight:600">● Cloud Synced</span>
+                <span>macOS / Windows PWA</span>
+              </div>
+            </div>
+            <div class="mac-body">
+              <aside class="mac-side">
+                <div class="mac-clinic">
+                  <div style="font-size:11.5px;font-weight:600;color:#fff">Aura Med Spa</div>
+                  <div style="font-size:10px;color:#94a3b8">Austin, TX · Clinic Plan</div>
+                </div>
+                <div class="mac-nav-it on">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                  Overview
+                </div>
+                <div class="mac-nav-it">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                  Staff &amp; 1099s
+                </div>
+                <div class="mac-nav-it">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3h-8l-2 4h12z"/></svg>
+                  Devices &amp; Rooms
+                </div>
+                <div class="mac-nav-it">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                  Audit Vault
+                </div>
+                <div class="mac-nav-it">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+                  Reminders
+                </div>
+                <div style="margin-top:auto;padding:10px;border-top:1px solid rgba(255,255,255,0.08);font-size:10.5px;color:#94a3b8">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Team Seats</span><span class="tabular" style="color:#fff">9 / 15</span></div>
+                  <div style="height:4px;background:rgba(255,255,255,0.1);border-radius:99px"><div style="width:60%;height:100%;background:#60a5fa;border-radius:99px"></div></div>
+                </div>
+              </aside>
+
+              <div class="mac-main">
+                <div class="mac-topbar">
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <div class="search-box">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                      Search provider or doc...
+                    </div>
+                    <div class="f-pills">
+                      <button class="f-pill on" data-filter="all">All</button>
+                      <button class="f-pill" data-filter="expired">Expired</button>
+                      <button class="f-pill" data-filter="soon">Due ≤30d</button>
+                      <button class="f-pill" data-filter="valid">Valid</button>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <button id="deskUpload" class="f-pill">+ Upload PDF</button>
+                    <button id="deskExport" class="f-pill on" style="background:var(--accent);border-color:var(--accent)">Export Audit Packet</button>
+                  </div>
+                </div>
+
+                <div class="kpi-strip">
+                  <div class="kpi-c">
+                    <div>
+                      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:700">Audit Score</div>
+                      <div class="tabular" style="font-size:22px;font-weight:700;color:var(--ink)">88%</div>
+                    </div>
+                    <svg width="40" height="40" viewBox="0 0 40 40">
+                      <circle cx="20" cy="20" r="16" fill="none" stroke="#e2e8f0" stroke-width="4.5"/>
+                      <circle cx="20" cy="20" r="16" fill="none" stroke="#0f766e" stroke-width="4.5" stroke-dasharray="88 101" stroke-linecap="round" transform="rotate(-90 20 20)"/>
+                    </svg>
+                  </div>
+                  <div class="kpi-c">
+                    <div>
+                      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:700">Expired</div>
+                      <div class="tabular" style="font-size:22px;font-weight:700;color:var(--red)">1</div>
+                    </div>
+                    <span class="pill high">Action</span>
+                  </div>
+                  <div class="kpi-c">
+                    <div>
+                      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:700">Due ≤ 30 Days</div>
+                      <div class="tabular" style="font-size:22px;font-weight:700;color:var(--amber)">2</div>
+                    </div>
+                    <span class="pill med">Chasing</span>
+                  </div>
+                  <div class="kpi-c">
+                    <div>
+                      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);font-weight:700">Valid On File</div>
+                      <div class="tabular" style="font-size:22px;font-weight:700;color:var(--teal)">29</div>
+                    </div>
+                    <span class="pill ok">Ready</span>
+                  </div>
+                </div>
+
+                <div class="app-table-wrap">
+                  <table class="app-table" id="demoTable">
+                    <thead>
+                      <tr><th>Person / Asset</th><th>Requirement</th><th>Expiration</th><th>Status</th><th style="text-align:right">Action</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr data-status="expired">
+                        <td><div class="name-cell"><span class="avatar" style="background:#fee2e2;color:#991b1b">SP</span>Sarah Patel, RN <span style="font-weight:400;color:var(--muted);margin-left:5px">(1099)</span></div></td>
+                        <td>Malpractice COI</td>
+                        <td class="tabular">Dec 18, 2026</td>
+                        <td><span class="pill high"><span class="dot-ind"></span>Expired</span></td>
+                        <td style="text-align:right"><button class="mini-act" data-msg="Magic upload link emailed &amp; texted to Sarah Patel, RN.">Send Link</button></td>
+                      </tr>
+                      <tr data-status="soon">
+                        <td><div class="name-cell"><span class="avatar" style="background:#fef3c7;color:#92400e">ML</span>Dr. Maya Lin</div></td>
+                        <td>DEA Registration</td>
+                        <td class="tabular">Jan 09, 2027</td>
+                        <td><span class="pill med"><span class="dot-ind"></span>15 days</span></td>
+                        <td style="text-align:right"><button class="mini-act" data-msg="14-day renewal reminder queued for Dr. Maya Lin.">Remind</button></td>
+                      </tr>
+                      <tr data-status="soon">
+                        <td><div class="name-cell"><span class="avatar" style="background:#e0e7ff;color:#1e3a8a">L2</span>Laser Room 2</div></td>
+                        <td>Candela Annual Calibration</td>
+                        <td class="tabular">Jan 18, 2027</td>
+                        <td><span class="pill med"><span class="dot-ind"></span>24 days</span></td>
+                        <td style="text-align:right"><button class="mini-act" data-msg="Upload dialog opened for Laser Room 2 service certificate.">Upload Cert</button></td>
+                      </tr>
+                      <tr data-status="valid">
+                        <td><div class="name-cell"><span class="avatar" style="background:#dcfce7;color:#166534">EB</span>Elena Brooks</div></td>
+                        <td>TX Esthetician License</td>
+                        <td class="tabular">Aug 02, 2028</td>
+                        <td><span class="pill ok"><span class="dot-ind"></span>Valid</span></td>
+                        <td style="text-align:right"><button class="mini-act" style="color:var(--muted)" data-msg="Opened PDF preview: Elena_Brooks_Esthetician_2028.pdf">View PDF</button></td>
+                      </tr>
+                      <tr data-status="valid">
+                        <td><div class="name-cell"><span class="avatar" style="background:#dcfce7;color:#166534">MD</span>Medical Director</div></td>
+                        <td>Collaborating Agreement</td>
+                        <td class="tabular">Nov 30, 2027</td>
+                        <td><span class="pill ok"><span class="dot-ind"></span>Valid</span></td>
+                        <td style="text-align:right"><button class="mini-act" style="color:var(--muted)" data-msg="Opened PDF preview: MedDir_Agreement_Signed_2027.pdf">View PDF</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div id="macToast" class="mac-toast"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot"><span>CertGuard · Desktop Workspace</span><span>07 / 10</span></div>
+      </section>
+
+      <!-- SLIDE 08: MOBILE EXPERIENCE -->
+      <section class="slide" data-title="Mobile Experience">
+        <div class="slide-pad">
+          <div class="slide-head" style="margin-bottom:16px;padding-bottom:12px">
+            <div>
+              <div class="eyebrow">07 · Product Preview — Mobile Recall &amp; Upload</div>
+              <div class="title" style="font-size:24px">Built for the Clinic Floor &amp; 15-Second Renewals</div>
+            </div>
+            <div class="subtitle">Recall any document during a walk-in or renew via phone camera with zero logins.</div>
+          </div>
+
+          <div class="phones-stage">
+            <!-- Phone 1: Inspector Recall -->
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+              <div class="iphone">
+                <div class="iphone-screen">
+                  <div class="ip-status"><span class="tabular">9:41</span><span class="ip-island"></span><span>5G</span></div>
+                  <div class="ip-body">
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                      <div>
+                        <div style="font-size:13px;font-weight:700">Aura Med Spa</div>
+                        <div style="font-size:10px;color:var(--muted)">Quick Recall Mode</div>
+                      </div>
+                      <span class="pill ok" style="font-size:10px">88% Ready</span>
+                    </div>
+                    <div class="search-box" style="width:100%;font-size:10.5px;padding:6px 9px">Search license, laser, DEA...</div>
+                    <div class="ip-card" style="display:flex;justify-content:space-between;align-items:center">
+                      <div>
+                        <div style="font-size:11.5px;font-weight:600">Dr. Maya Lin</div>
+                        <div style="font-size:10px;color:var(--muted)">DEA Registration · PDF</div>
+                      </div>
+                      <span class="pill med" style="font-size:9.5px">15d</span>
+                    </div>
+                    <div class="ip-card" style="display:flex;justify-content:space-between;align-items:center">
+                      <div>
+                        <div style="font-size:11.5px;font-weight:600">Medical Director</div>
+                        <div style="font-size:10px;color:var(--muted)">Signed Agreement · PDF</div>
+                      </div>
+                      <span class="pill ok" style="font-size:9.5px">Valid</span>
+                    </div>
+                    <div class="ip-card" style="display:flex;justify-content:space-between;align-items:center">
+                      <div>
+                        <div style="font-size:11.5px;font-weight:600">Laser Room 2</div>
+                        <div style="font-size:10px;color:var(--muted)">Calibration Log · PDF</div>
+                      </div>
+                      <span class="pill med" style="font-size:9.5px">24d</span>
+                    </div>
+                    <div class="ip-card" style="display:flex;justify-content:space-between;align-items:center">
+                      <div>
+                        <div style="font-size:11.5px;font-weight:600">Elena Brooks</div>
+                        <div style="font-size:10px;color:var(--muted)">State Esthetician Lic.</div>
+                      </div>
+                      <span class="pill ok" style="font-size:9.5px">Valid</span>
+                    </div>
+                    <div style="margin-top:auto;background:var(--navy);color:#fff;text-align:center;padding:9px;border-radius:8px;font-size:11px;font-weight:600">Share Inspector Packet</div>
+                  </div>
+                </div>
+              </div>
+              <div style="font-size:12px;font-weight:600;color:var(--ink)">Manager Recall on Phone</div>
+            </div>
+
+            <!-- Phone 2: Magic Upload Link -->
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+              <div class="iphone">
+                <div class="iphone-screen">
+                  <div class="ip-status"><span class="tabular">9:41</span><span class="ip-island"></span><span>Link</span></div>
+                  <div class="ip-body">
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <div class="mark-box" style="width:22px;height:22px;border-radius:5px;box-shadow:none">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                      </div>
+                      <div>
+                        <div style="font-size:11.5px;font-weight:700">Aura Med Spa</div>
+                        <div style="font-size:9.5px;color:var(--muted)">Secure · No password needed</div>
+                      </div>
+                    </div>
+                    <div>
+                      <div style="font-size:14px;font-weight:700">Upload Renewal</div>
+                      <div style="font-size:10.5px;color:var(--muted)">Hi Sarah — please snap or attach your renewed <strong>Malpractice COI</strong>.</div>
+                    </div>
+                    <div class="doc-thumb">
+                      <div style="font-size:9px;font-weight:700;letter-spacing:0.08em;color:#475569">CERTIFICATE OF LIABILITY</div>
+                      <div style="display:flex;flex-direction:column;gap:5px">
+                        <div class="doc-line" style="width:82%"></div>
+                        <div class="doc-line" style="width:65%"></div>
+                        <div class="doc-line" style="width:90%"></div>
+                        <div class="doc-line" style="width:48%"></div>
+                      </div>
+                      <div class="doc-stamp">SCANNED</div>
+                    </div>
+                    <div class="ip-card" style="background:var(--accent-soft);border-color:#c7d9fb">
+                      <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px">
+                        <span style="font-weight:700;color:var(--accent)">AI Detected Expiration</span>
+                        <span style="color:var(--teal);font-weight:700">98%</span>
+                      </div>
+                      <div class="tabular" style="font-size:16px;font-weight:700;color:var(--ink)">Dec 18, 2027</div>
+                      <label style="display:flex;align-items:center;gap:6px;font-size:10px;color:var(--ink-2);margin-top:5px">
+                        <input type="checkbox" checked style="accent-color:var(--accent)" /> Confirmed accurate
+                      </label>
+                    </div>
+                    <button id="phoneSubmit" style="margin-top:auto;border:0;background:var(--accent);color:#fff;padding:10px;border-radius:8px;font-size:11.5px;font-weight:600;cursor:pointer">Submit for Approval</button>
+                  </div>
+                </div>
+              </div>
+              <div style="font-size:12px;font-weight:600;color:var(--ink)">No-Login Staff Upload</div>
+            </div>
+
+            <!-- Automated Flow Explainer -->
+            <div style="max-width:260px;display:flex;flex-direction:column;gap:16px">
+              <div style="font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent)">End-to-End Renewal</div>
+              <div style="font-size:19px;font-weight:600;line-height:1.25;letter-spacing:-0.02em">From alert to archived PDF in under a minute.</div>
+              <div style="border-left:2px solid var(--line);padding-left:14px;display:flex;flex-direction:column;gap:12px;font-size:12px;color:var(--ink-2)">
+                <div><strong>1. Auto-Trigger:</strong> Email/SMS fires at 30, 14, 7, and 1 day before expiration.</div>
+                <div><strong>2. Phone Capture:</strong> Staff taps link, snaps a photo or drops a PDF—no account required.</div>
+                <div><strong>3. AI Verification:</strong> Reads expiration date automatically and flags mismatches.</div>
+                <div><strong>4. Synced Vault:</strong> Manager clicks Approve on desktop or phone; Audit Packet updates live.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot"><span>CertGuard · Mobile Experience</span><span>08 / 10</span></div>
+      </section>
+
+      <!-- SLIDE 09: PRICING & REVENUE MODEL -->
+      <section class="slide" data-title="Pricing & Model">
+        <div class="slide-pad" style="padding-bottom:26px">
+          <div class="slide-head" style="margin-bottom:16px;padding-bottom:12px">
+            <div>
+              <div class="eyebrow">08 · Pricing &amp; Unit Economics</div>
+              <div class="title" style="font-size:24px">Size-Band Pricing — Fair, Verifiable, Predictable</div>
+            </div>
+            <div class="bill-switch">
+              <button id="bMo" class="bs-btn on">Monthly</button>
+              <button id="bYr" class="bs-btn">Annual · 2 mo free</button>
+            </div>
+          </div>
+
+          <div class="cols-3">
+            <div class="price-card">
+              <div>
+                <div style="font-size:14px;font-weight:700">Starter</div>
+                <div style="font-size:11.5px;color:var(--muted)">Solo injectors &amp; boutique studios</div>
+                <div style="margin:12px 0"><span class="p-amt tabular p-num" data-m="59" data-a="49">$59</span><span style="font-size:12px;color:var(--muted)"> / mo</span></div>
+                <ul class="p-list">
+                  <li>1 clinic location</li>
+                  <li>Up to <strong>5</strong> staff / 1099s</li>
+                  <li>Up to <strong>10</strong> devices &amp; permits</li>
+                  <li>Magic upload links + AI OCR</li>
+                </ul>
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:12px" class="p-note">Billed monthly</div>
+            </div>
+
+            <div class="price-card featured">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div style="font-size:14px;font-weight:700">Clinic</div>
+                  <span class="pill blue">Core Tier</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--muted)">Independent Med Spa sweet spot</div>
+                <div style="margin:12px 0"><span class="p-amt tabular p-num" data-m="99" data-a="83">$99</span><span style="font-size:12px;color:var(--muted)"> / mo</span></div>
+                <ul class="p-list">
+                  <li>1 clinic location</li>
+                  <li>Up to <strong>15</strong> staff / 1099s</li>
+                  <li><strong>Unlimited</strong> devices &amp; permits</li>
+                  <li><strong>1-Click Audit Packet</strong> ZIP/PDF</li>
+                </ul>
+              </div>
+              <div style="font-size:11px;color:var(--accent);font-weight:600;margin-top:12px" class="p-note">Founding 10: $59/mo locked</div>
+            </div>
+
+            <div class="price-card">
+              <div>
+                <div style="font-size:14px;font-weight:700">Multi-Site</div>
+                <div style="font-size:11.5px;color:var(--muted)">Groups &amp; regional brands</div>
+                <div style="margin:12px 0"><span class="p-amt tabular p-num" data-m="179" data-a="149">$179</span><span style="font-size:12px;color:var(--muted)"> / mo</span></div>
+                <ul class="p-list">
+                  <li>Up to <strong>3 locations</strong> (+$49/extra)</li>
+                  <li><strong>Unlimited</strong> staff &amp; devices</li>
+                  <li>Cross-location status dashboard</li>
+                  <li>Priority onboarding &amp; import</li>
+                </ul>
+              </div>
+              <div style="font-size:11px;color:var(--muted);margin-top:12px" class="p-note">Billed monthly</div>
+            </div>
+          </div>
+
+          <!-- Revenue Estimator + Bar Chart -->
+          <div class="mrr-bar-box">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)">Scale Simulator ($99 Avg)</span>
+                <span class="pill blue tabular"><span id="simCount">50</span> clinics</span>
+              </div>
+              <input id="simSlider" type="range" min="10" max="250" step="5" value="50" />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
+                <div>
+                  <div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:600">Monthly (MRR)</div>
+                  <div id="simMrr" class="tabular" style="font-size:24px;font-weight:700;color:var(--ink)">$4,950</div>
+                </div>
+                <div>
+                  <div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;font-weight:600">Annual (ARR)</div>
+                  <div id="simArr" class="tabular" style="font-size:24px;font-weight:700;color:var(--teal)">$59,400</div>
+                </div>
+              </div>
+            </div>
+            <svg viewBox="0 0 420 112" style="width:100%;height:auto;display:block">
+              <line x1="20" y1="90" x2="400" y2="90" stroke="#cbd5e1"/>
+              <g id="revBars"></g>
+            </svg>
+          </div>
+        </div>
+        <div class="slide-foot"><span>CertGuard · Pricing &amp; Economics</span><span>09 / 10</span></div>
+      </section>
+
+      <!-- SLIDE 10: ROADMAP & MULTI-STOREFRONT -->
+      <section class="slide" data-title="Roadmap">
+        <div class="slide-pad">
+          <div class="slide-head">
+            <div>
+              <div class="eyebrow">09 · Expansion Architecture &amp; 90-Day Plan</div>
+              <div class="title">One Shared Engine. Multiple Vertical Storefronts.</div>
+            </div>
+            <div class="subtitle">Validate Med Spas first—then clone the front door across Tier 2.</div>
+          </div>
+
+          <div style="background:var(--dark-slide);border-radius:10px;padding:18px 24px;color:#e2e8f0;margin-bottom:20px">
+            <div style="font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#8ab4ff;margin-bottom:10px">Shared Core Engine (~80% Reusable Across Every Market)</div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;font-size:12px;text-align:center">
+              <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:9px">Tracked Items</div>
+              <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:9px">Preset Templates</div>
+              <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:9px">Magic Upload + OCR</div>
+              <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:9px">Alert Engine</div>
+              <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:9px">Audit PDF + Stripe</div>
+            </div>
+          </div>
+
+          <div class="cols-4" style="margin-bottom:22px">
+            <div style="border:2px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:12px 14px">
+              <div style="font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em">Storefront 1 · Launch</div>
+              <div style="font-size:14px;font-weight:700;margin:3px 0">Med Spas</div>
+              <div style="font-size:11.5px;color:var(--ink-2)">Licenses, DEA, malpractice, laser &amp; Med Dir.</div>
+            </div>
+            <div style="border:1px solid var(--line);background:#fff;border-radius:8px;padding:12px 14px">
+              <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em">Storefront 2</div>
+              <div style="font-size:14px;font-weight:700;margin:3px 0">Dental / Vet / Chiro</div>
+              <div style="font-size:11.5px;color:var(--muted)">Provider licenses, X-ray, autoclave, OSHA.</div>
+            </div>
+            <div style="border:1px solid var(--line);background:#fff;border-radius:8px;padding:12px 14px">
+              <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em">Storefront 3</div>
+              <div style="font-size:14px;font-weight:700;margin:3px 0">Salons / Tattoo</div>
+              <div style="font-size:11.5px;color:var(--muted)">Booth-renter COI, state licenses, bloodborne.</div>
+            </div>
+            <div style="border:1px solid var(--line);background:#fff;border-radius:8px;padding:12px 14px">
+              <div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em">Storefront 4</div>
+              <div style="font-size:14px;font-weight:700;margin:3px 0">Venues &amp; Parks</div>
+              <div style="font-size:11.5px;color:var(--muted)">Event-date COIs, liquor &amp; health permits.</div>
+            </div>
+          </div>
+
+          <div class="flow-grid" style="margin-top:0">
+            <div class="flow-step" style="border-top:3px solid var(--accent)">
+              <div class="flow-num">WEEKS 1–2</div>
+              <h4>Validate Demand</h4>
+              <p>Reach out to 15–20 local Med Spa owners with screenshots to verify their top 5 hated renewals.</p>
+              <div class="flow-time">Goal: 3+ pilot commitments</div>
+            </div>
+            <div class="flow-step" style="border-top:3px solid var(--navy)">
+              <div class="flow-num">WEEKS 3–6</div>
+              <h4>Build V1 Engine</h4>
+              <p>Ship 5 core screens as a responsive web + installable desktop app (PWA) with AI date reading &amp; Stripe.</p>
+              <div class="flow-time">Goal: Working MVP</div>
+            </div>
+            <div class="flow-step" style="border-top:3px solid var(--navy)">
+              <div class="flow-num">WEEKS 7–10</div>
+              <h4>Founding 10</h4>
+              <p>Personally onboard first 10 clinics at $59/mo locked. Import their starter docs &amp; gather quotes.</p>
+              <div class="flow-time">Goal: $590+ recurring MRR</div>
+            </div>
+            <div class="flow-step" style="border-top:3px solid var(--teal)">
+              <div class="flow-num">DAY 90+</div>
+              <h4>Clone Storefront #2</h4>
+              <p>Add new landing page, labels, and template pack for Dental/Vet/Chiro or Salons—same backend.</p>
+              <div class="flow-time">Goal: Repeatable expansion</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot"><span>CertGuard · Expansion Roadmap</span><span>10 / 10</span></div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Studio Bottom Bar -->
+  <div class="studio-bottom">
+    <button id="prevBtn" class="s-btn">← Prev</button>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div id="dotsNav" class="dots-nav"></div>
+      <span id="counter" class="tabular" style="color:#e2e8f0;font-weight:600;font-size:11.5px">01 / 10</span>
+    </div>
+    <button id="nextBtn" class="s-btn">Next →</button>
+  </div>
+</div>
+
+<!-- Slide Overview Modal -->
+<div id="ovModal" class="overview-modal">
+  <div style="max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;color:#fff">
+    <div style="font-size:16px;font-weight:600">Slide Overview — Click any slide to jump</div>
+    <button id="ovClose" class="s-btn">Close (Esc)</button>
+  </div>
+  <div id="ovGrid" class="ov-grid"></div>
+</div>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var dotsNav = document.getElementById('dotsNav');
+  var counter = document.getElementById('counter');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var ovModal = document.getElementById('ovModal');
+  var ovGrid = document.getElementById('ovGrid');
+  var idx = 0;
+
+  slides.forEach(function (s, i) {
+    var d = document.createElement('button');
+    d.className = 'd-dot' + (i === 0 ? ' active' : '');
+    d.title = s.getAttribute('data-title');
+    d.onclick = function () { go(i); };
+    dotsNav.appendChild(d);
+
+    var tile = document.createElement('button');
+    tile.className = 'ov-tile' + (i === 0 ? ' current' : '');
+    tile.innerHTML = '<div style="font-size:10px;color:#8ab4ff;font-weight:700;letter-spacing:0.1em">SLIDE ' + String(i + 1).padStart(2, '0') + '</div><div style="font-size:14px;font-weight:600">' + s.getAttribute('data-title') + '</div>';
+    tile.onclick = function () { go(i); ovModal.classList.remove('open'); };
+    ovGrid.appendChild(tile);
+  });
+
+  var dots = Array.prototype.slice.call(dotsNav.querySelectorAll('.d-dot'));
+  var tiles = Array.prototype.slice.call(ovGrid.querySelectorAll('.ov-tile'));
+
+  function go(n) {
+    idx = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, i) { s.classList.toggle('active', i === idx); });
+    dots.forEach(function (d, i) { d.classList.toggle('active', i === idx); });
+    tiles.forEach(function (t, i) { t.classList.toggle('current', i === idx); });
+    counter.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === slides.length - 1;
+  }
+
+  prevBtn.onclick = function () { go(idx - 1); };
+  nextBtn.onclick = function () { go(idx + 1); };
+  document.getElementById('ovBtn').onclick = function () { ovModal.classList.add('open'); };
+  document.getElementById('ovClose').onclick = function () { ovModal.classList.remove('open'); };
+  document.getElementById('printBtn').onclick = function () { window.print(); };
+  document.getElementById('fsBtn').onclick = function () {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+    else document.exitFullscreen().catch(function () {});
+  };
+
+  document.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'Escape') ovModal.classList.remove('open');
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(idx + 1); }
+    if (e.key === 'ArrowLeft') go(idx - 1);
+  });
+
+  // Desktop mockup filtering + toasts
+  var toast = document.getElementById('macToast');
+  var rows = Array.prototype.slice.call(document.querySelectorAll('#demoTable tbody tr'));
+  var fpills = Array.prototype.slice.call(document.querySelectorAll('.f-pill[data-filter]'));
+  fpills.forEach(function (p) {
+    p.onclick = function () {
+      fpills.forEach(function (x) { x.classList.remove('on'); });
+      p.classList.add('on');
+      var f = p.getAttribute('data-filter');
+      rows.forEach(function (r) {
+        r.style.display = (f === 'all' || r.getAttribute('data-status') === f) ? '' : 'none';
+      });
+    };
+  });
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.style.display = 'block';
+  }
+  Array.prototype.slice.call(document.querySelectorAll('.mini-act')).forEach(function (b) {
+    b.onclick = function () { showToast(b.getAttribute('data-msg')); };
+  });
+  document.getElementById('deskUpload').onclick = function () { showToast('Drag-and-drop PDF uploader opened for Aura Med Spa.'); };
+  document.getElementById('deskExport').onclick = function () { showToast('Audit Packet compiled: AuraMedSpa_Audit_Dec2026.zip (32 records).'); };
+
+  // Phone submit demo
+  var ps = document.getElementById('phoneSubmit');
+  ps.onclick = function () {
+    ps.textContent = 'Submitted — Synced to Desktop ✓';
+    ps.style.background = '#0f766e';
+  };
+
+  // Pricing toggle
+  var bMo = document.getElementById('bMo');
+  var bYr = document.getElementById('bYr');
+  var pNums = Array.prototype.slice.call(document.querySelectorAll('.p-num'));
+  function setBilling(annual) {
+    bMo.classList.toggle('on', !annual);
+    bYr.classList.toggle('on', annual);
+    pNums.forEach(function (el) { el.textContent = '$' + el.getAttribute(annual ? 'data-a' : 'data-m'); });
+  }
+  bMo.onclick = function () { setBilling(false); };
+  bYr.onclick = function () { setBilling(true); };
+
+  // MRR slider + SVG bar chart
+  var simSlider = document.getElementById('simSlider');
+  var simCount = document.getElementById('simCount');
+  var simMrr = document.getElementById('simMrr');
+  var simArr = document.getElementById('simArr');
+  var revBars = document.getElementById('revBars');
+  var milestones = [25, 50, 100, 150, 200];
+
+  function drawBars(activeN) {
+    var html = '';
+    milestones.forEach(function (m, i) {
+      var x = 42 + i * 74;
+      var h = Math.round((m / 200) * 66);
+      var y = 90 - h;
+      var arr = (m * 99 * 12) / 1000;
+      var hi = activeN >= m;
+      html += '<rect x="' + x + '" y="' + y + '" width="44" height="' + h + '" rx="4" fill="' + (hi ? '#2155cd' : '#cbd5e1') + '"/>';
+      html += '<text x="' + (x + 22) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="9.5" font-weight="600" fill="' + (hi ? '#2155cd' : '#64748b') + '">$' + arr.toFixed(0) + 'k</text>';
+      html += '<text x="' + (x + 22) + '" y="105" text-anchor="middle" font-size="10" fill="#64748b">' + m + '</text>';
+    });
+    revBars.innerHTML = html;
+  }
+  function updateSim() {
+    var n = Number(simSlider.value);
+    var mrr = n * 99;
+    simCount.textContent = n;
+    simMrr.textContent = '$' + mrr.toLocaleString();
+    simArr.textContent = '$' + (mrr * 12).toLocaleString();
+    drawBars(n);
+  }
+  simSlider.oninput = updateSim;
+  go(0);
+  updateSim();
+})();
+</script>
+</body>
+</html>

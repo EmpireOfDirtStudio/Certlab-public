@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CertGuard Lab — Validation Hub</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #263449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --purple: #a78bfa;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 18px 20px 60px;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+    .narrow { max-width: 900px; margin: 0 auto; }
+
+    /* Top App Shell */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; }
+    .ver {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .state-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .state-bar label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); font-weight: 800; }
+    .state-bar select { min-width: 220px; font-weight: 700; border-color: var(--accent); }
+    .state-meta { font-size: 0.8rem; color: var(--muted); flex: 1; }
+    .state-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+    .fpa { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+    .reduced { background: rgba(251,191,36,0.15); color: var(--yellow); border: 1px solid rgba(251,191,36,0.3); }
+    .restricted { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); border-color: var(--muted); }
+    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Shared Buttons / Inputs */
+    button, .btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button:hover { background: var(--panel-2); border-color: var(--muted); }
+    .btn-primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-green { background: var(--green); color: #052e16; border-color: var(--green); }
+    .btn-danger { color: var(--red); }
+    .btn-danger:hover { border-color: var(--red); background: rgba(248,113,113,0.1); }
+    input, select, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 { font-size: 1.15rem; font-weight: 700; }
+    .subtitle { color: var(--muted); font-size: 0.84rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Tracker */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.5rem; font-weight: 800; margin-top: 3px; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .compare-card h3 { font-size: 0.9rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .stat-row { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 4px 0; border-bottom: 1px solid rgba(51,65,85,0.45); }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row span:first-child { color: var(--muted); }
+    .bar-item { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; margin-bottom: 5px; }
+    .bar-label { width: 130px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; background: var(--bg); height: 8px; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+    .toolbar input[type="search"] { flex: 1; min-width: 220px; }
+    .table-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { background: var(--panel-2); color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .tracker-table { min-width: 960px; }
+    tr:hover td { background: rgba(56,189,248,0.035); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; white-space: nowrap; }
+    .cat-1 { background: rgba(167,139,250,0.15); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+    .cat-2 { background: rgba(56,189,248,0.15); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+    .st-completed { background: rgba(52,211,153,0.15); color: var(--green); }
+    .st-not-called { background: rgba(148,163,184,0.15); color: var(--muted); }
+    .st-progress { background: rgba(251,191,36,0.15); color: var(--yellow); }
+    .st-dead { background: rgba(248,113,113,0.15); color: var(--red); }
+    .link { color: var(--accent); text-decoration: none; font-size: 0.74rem; }
+    .link:hover { text-decoration: underline; }
+    .clinic-sub { color: var(--muted); font-size: 0.74rem; margin-top: 2px; }
+    .pain-hi { color: var(--green); font-weight: 800; }
+    .pain-mid { color: var(--yellow); font-weight: 800; }
+    .pain-lo { color: var(--muted); }
+    .row-actions { display: flex; gap: 6px; }
+    .row-actions button { padding: 4px 8px; font-size: 0.74rem; }
+    .empty { text-align: center; padding: 34px; color: var(--muted); }
+
+    /* Guide */
+    .guide-card { margin-bottom: 14px; }
+    .guide-card h3 { color: var(--accent); font-size: 1.05rem; margin-bottom: 8px; }
+    .guide-card h4 { font-size: 0.9rem; margin: 12px 0 6px; color: var(--text); }
+    .guide-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.89rem; color: #e2e8f0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 8px; }
+    .mini { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.86rem; }
+    .mini strong { color: var(--green); display: block; margin-bottom: 3px; }
+    .quote { background: var(--bg); border-left: 3px solid var(--accent); padding: 11px 14px; border-radius: 0 8px 8px 0; margin: 10px 0; font-style: italic; font-size: 0.9rem; }
+    .pill { display: inline-block; padding: 1px 7px; font-size: 0.68rem; border-radius: 999px; font-weight: 700; background: rgba(56,189,248,0.15); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+    .warn { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.3); border-radius: 8px; padding: 11px; margin-top: 10px; font-size: 0.85rem; color: #fef3c7; }
+
+    /* Quiz */
+    .meta-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .q-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .q-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .q-tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; color: var(--accent); background: rgba(56,189,248,0.12); padding: 2px 8px; border-radius: 999px; }
+    .q-text { font-size: 0.94rem; font-weight: 600; margin-bottom: 10px; }
+    .opts { display: flex; flex-direction: column; gap: 6px; }
+    .opt { display: flex; gap: 9px; align-items: flex-start; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; cursor: pointer; font-size: 0.87rem; }
+    .opt:hover { border-color: var(--accent); }
+    .q-card textarea { width: 100%; min-height: 76px; resize: vertical; }
+    .hint { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+    .result-box { display: none; margin-top: 16px; background: var(--panel-2); border: 1px solid var(--green); border-radius: 12px; padding: 16px; }
+    .result-box.open { display: block; }
+    .result-box pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.79rem; white-space: pre-wrap; margin-top: 10px; max-height: 360px; overflow-y: auto; }
+    .score-pill { display: inline-block; font-size: 0.88rem; font-weight: 800; padding: 4px 10px; border-radius: 8px; background: rgba(52,211,153,0.18); color: var(--green); margin-bottom: 6px; }
+
+    /* Modal */
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(2,6,23,0.75); align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto; padding: 20px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--green); color: #052e16; font-weight: 700; padding: 8px 14px; border-radius: 8px; font-size: 0.82rem; display: none; z-index: 200; }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Persistent Hub Header -->
+    <div class="topbar">
+      <div class="brand">
+        <h1>CertGuard Lab</h1>
+        <span class="ver">v1.2 · US + AU/NZ Hub</span>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tracker" onclick="switchTab('tracker')">Call Tracker</button>
+        <button class="tab-btn" data-tab="guide" onclick="switchTab('guide')">Training Guide</button>
+        <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">Quiz Lab</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: CALL TRACKER -->
+    <section id="view-tracker" class="view active">
+      <div class="section-head">
+        <div>
+          <h2>Validation Call Tracker</h2>
+          <div class="subtitle">Auto-saves locally · Compare Cat 1 vs Cat 2 · Export/Import CSV anytime</div>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" onclick="openModal()">+ Add Lead</button>
+          <button onclick="exportCSV()">Export CSV</button>
+          <button onclick="document.getElementById('csvInput').click()">Import CSV</button>
+          <input id="csvInput" type="file" accept=".csv" style="display:none" onchange="importCSV(event)" />
+          <button onclick="loadSample()">Load Cincy Sample</button>
+          <button class="btn-danger" onclick="clearAll()">Clear All</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="compare-grid" id="compareGrid"></div>
+
+      <div class="toolbar">
+        <input type="search" id="searchInput" placeholder="Search clinic, area, contacts, notes..." oninput="renderTracker()" />
+        <select id="catFilter" onchange="renderTracker()">
+          <option value="ALL">All Categories</option>
+          <option value="Cat 1 (1-5)">Cat 1 (1-5)</option>
+          <option value="Cat 2 (8-16)">Cat 2 (8-16)</option>
+        </select>
+        <select id="statusFilter" onchange="renderTracker()">
+          <option value="ALL">All Statuses</option>
+          <option value="Not Called">Not Called</option>
+          <option value="No Answer">No Answer</option>
+          <option value="Voicemail">Voicemail</option>
+          <option value="Gatekeeper">Gatekeeper</option>
+          <option value="Spoke - Too Busy">Spoke - Too Busy</option>
+          <option value="Completed">Completed</option>
+          <option value="Not Interested">Not Interested</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="tracker-table">
+          <thead>
+            <tr>
+              <th>Clinic / Contact</th>
+              <th>Category</th>
+              <th>Status</th>
+              <th>Tracking Method</th>
+              <th>Docs</th>
+              <th>Hrs/Mo</th>
+              <th>Slip?</th>
+              <th>Pain (1-5)</th>
+              <th>WTP</th>
+              <th>Follow-Up</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRAINING GUIDE -->
+    <section id="view-guide" class="view">
+      <div class="narrow">
+        <div class="section-head">
+          <div>
+            <h2>50-State Med Spa Call Training Guide</h2>
+            <div class="subtitle">Pick any state below—the manual, terminology, boards, and opener update automatically.</div>
+          </div>
+          <button class="btn-primary" onclick="switchTab('quiz')">Go to Quiz Lab →</button>
+        </div>
+
+        <div class="state-bar">
+          <div>
+            <label for="stateSelect">Target State</label><br />
+            <select id="stateSelect" onchange="selectState(this.value)"></select>
+          </div>
+          <div class="state-meta" id="stateMeta"></div>
+        </div>
+
+        <div id="stateManual"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: QUIZ LAB -->
+    <section id="view-quiz" class="view">
+      <div class="narrow">
+        <div class="section-head">
+          <div>
+            <h2>Quiz Lab</h2>
+            <div class="subtitle">Select a level, complete honestly, export results, and paste in chat for grading.</div>
+          </div>
+        </div>
+
+        <div class="card meta-bar">
+          <div class="field">
+            <label>Your Name / Initials</label>
+            <input id="studentName" placeholder="e.g. Alex" oninput="saveQuizDraft()" />
+          </div>
+          <div class="field">
+            <label>Quiz Level</label>
+            <select id="quizLevelSelect" onchange="switchQuizLevel()"></select>
+          </div>
+          <div class="field">
+            <label>Confidence Before Quiz (1–5)</label>
+            <select id="confidence" onchange="saveQuizDraft()">
+              <option value="1">1 — Winging it</option>
+              <option value="2">2 — Kinda shaky</option>
+              <option value="3" selected>3 — Decent</option>
+              <option value="4">4 — Solid</option>
+              <option value="5">5 — Ready to dial</option>
+            </select>
+          </div>
+        </div>
+
+        <form id="quizForm"></form>
+
+        <div class="actions" style="margin-top:16px;">
+          <button type="button" class="btn-primary" onclick="generateResults()">Finish & Generate Export</button>
+          <button type="button" class="btn-green" onclick="copyResults()">Copy for Chat Grading</button>
+          <button type="button" onclick="downloadJSON()">Download JSON</button>
+          <button type="button" onclick="resetQuiz()">Reset Current Level</button>
+        </div>
+
+        <div class="result-box" id="resultBox">
+          <div class="score-pill" id="scorePill"></div>
+          <div style="font-size:0.86rem;color:#e2e8f0;">Copy the report below (or download JSON) and paste it back in chat—I’ll grade it and push the next level into this same file.</div>
+          <pre id="exportPreview"></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Add / Edit Lead Modal -->
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle" style="font-size:1.1rem;">Add / Edit Lead</h2>
+        <button onclick="closeModal()">✕</button>
+      </div>
+      <form id="leadForm" onsubmit="saveLead(event)">
+        <input type="hidden" id="f_id" />
+        <div class="form-grid">
+          <div class="field"><label>Clinic Name *</label><input id="f_name" required /></div>
+          <div class="field"><label>Category</label><select id="f_category"><option value="Cat 1 (1-5)">Cat 1 (1-5)</option><option value="Cat 2 (8-16)">Cat 2 (8-16)</option></select></div>
+          <div class="field"><label>Area / City</label><input id="f_area" /></div>
+          <div class="field"><label>Phone</label><input id="f_phone" /></div>
+          <div class="field"><label>Website</label><input id="f_website" placeholder="https://..." /></div>
+          <div class="field"><label>Key Contacts / Providers</label><input id="f_contacts" /></div>
+          <div class="field"><label>Est. Team Size</label><input id="f_teamSize" placeholder="e.g. 8-15" /></div>
+          <div class="field"><label>Decision Maker Role</label><input id="f_dmRole" placeholder="Owner / Practice Manager" /></div>
+          <div class="field"><label>Offer Injectables</label><select id="f_injectables"><option value="Unknown">Unknown</option><option value="Y">Y</option><option value="N">N</option></select></div>
+          <div class="field"><label>Offer Lasers / Devices</label><select id="f_lasers"><option value="Unknown">Unknown</option><option value="Y">Y</option><option value="N">N</option></select></div>
+          <div class="field"><label>Weight Loss / HRT (DEA)</label><select id="f_dea"><option value="Unknown">Unknown</option><option value="Y">Y</option><option value="N">N</option></select></div>
+          <div class="field"><label>Has 1099s</label><select id="f_has1099"><option value="Unknown">Unknown</option><option value="Y">Y</option><option value="N">N</option></select></div>
+          <div class="field"><label>Call Status</label><select id="f_status"><option value="Not Called">Not Called</option><option value="No Answer">No Answer</option><option value="Voicemail">Voicemail</option><option value="Gatekeeper">Gatekeeper</option><option value="Spoke - Too Busy">Spoke - Too Busy</option><option value="Completed">Completed</option><option value="Not Interested">Not Interested</option></select></div>
+          <div class="field"><label>Call Date</label><input id="f_callDate" type="date" /></div>
+          <div class="field"><label>Reached Who</label><input id="f_reachedWho" /></div>
+          <div class="field"><label>Current Tracking Method</label><select id="f_method"><option value="">—</option><option value="Spreadsheet">Spreadsheet</option><option value="Google Drive / Dropbox">Google Drive / Dropbox</option><option value="Paper Binder">Paper Binder</option><option value="EHR / HR Software">EHR / HR Software</option><option value="Calendar Reminders">Calendar Reminders</option><option value="Combination">Combination</option><option value="None / Ad-hoc">None / Ad-hoc</option></select></div>
+          <div class="field"><label>Total Docs/Certs Tracked</label><input id="f_docsCount" type="number" min="0" /></div>
+          <div class="field"><label>Manual Chasing Hrs/Mo</label><input id="f_hrsMo" type="number" min="0" step="0.5" /></div>
+          <div class="field"><label>Past Slip / Audit Scramble?</label><select id="f_slip"><option value="">—</option><option value="Y">Y</option><option value="N">N</option></select></div>
+          <div class="field"><label>Pain Score (1–5)</label><select id="f_painScore"><option value="">—</option><option value="1">1 — No pain</option><option value="2">2 — Minor annoyance</option><option value="3">3 — Real friction</option><option value="4">4 — Strong pain / near-miss</option><option value="5">5 — Urgent / ready to pay</option></select></div>
+          <div class="field"><label>Willing to Pay?</label><select id="f_wtp"><option value="">—</option><option value="Y">Y</option><option value="Maybe">Maybe</option><option value="N">N</option></select></div>
+          <div class="field"><label>Target Monthly Price ($)</label><input id="f_price" type="number" min="0" /></div>
+          <div class="field"><label>Current EHR / Software</label><input id="f_software" placeholder="e.g. RepeatMD, Aesthetic Record" /></div>
+          <div class="field"><label>Follow-Up Consent?</label><select id="f_followUp"><option value="">—</option><option value="Y">Y</option><option value="N">N</option></select></div>
+          <div class="field"><label>Follow-Up Contact</label><input id="f_followContact" /></div>
+          <div class="field"><label>Next Step Date</label><input id="f_nextDate" type="date" /></div>
+          <div class="field full"><label>Pain Story / Near-Miss Notes</label><textarea id="f_painStory" rows="2"></textarea></div>
+          <div class="field full"><label>General Call Notes</label><textarea id="f_notes" rows="2"></textarea></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Save Lead</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Preserves existing localStorage keys from earlier standalone files
+    const LEADS_KEY = "certguard_validation_leads_v1";
+    const TAB_KEY = "certguard_hub_active_tab";
+    const QUIZ_DRAFT_PREFIX = "certguard_quiz_draft_";
+    const STATE_KEY = "certguard_selected_state_v1";
+
+    // All 50 states: [abbr, name, npTier (fpa|reduced|restricted), agreementTerm, boards, rxNote, laserNote]
+    const STATES_RAW = [
+      ["AL","Alabama","reduced","Collaborative Practice Agreement (CPA)","AL Board of Medical Examiners; AL Board of Nursing","Confirm Rx drug/controlled-substance stocking rules with AL Board of Pharmacy.","Medical lasers treated as medical acts; verify delegation/supervision under BME."],
+      ["AK","Alaska","fpa","Full Practice Authority (no MD agreement required for NPs; MD/DO still needed if delegating to RNs/staff)","AK State Medical Board; AK Board of Nursing","Verify DEA/state Rx storage rules for GLP-1s/injectables.","Verify delegation & radiation/laser registration rules with state health/BME."],
+      ["AZ","Arizona","fpa","Full Practice Authority (NP independent; Written Delegation/Standing Orders for RNs/laser techs)","AZ Medical Board; AZ State Board of Nursing; AZ Dept. of Health Services","Verify controlled-substance & dispensing rules.","AZ regulates cosmetic lasers (laser tech certification / radiation regulatory rules)."],
+      ["AR","Arkansas","reduced","Collaborative Practice Agreement (CPA)","AR State Medical Board; AR State Board of Nursing","Verify AR Board of Pharmacy dispensing/stocking rules.","Lasers generally regulated as medical procedures; confirm delegation rules."],
+      ["CA","California","restricted","Standardized Procedures & Physician Supervision (transitioning pathways exist for qualified NPs)","Medical Board of CA; CA Board of Registered Nursing","Strict CPOM rules—physician ownership requirements apply to medical practices.","Strict laser/injectable rules: RNs/PAs/NPs only under MD supervision; no estheticians."],
+      ["CO","Colorado","fpa","Full Practice Authority (after transition hours; MD/NP protocols for RNs)","CO Medical Board; CO State Board of Nursing","Verify pharmacy/drug storage compliance.","Medical lasers require physician/PA/NP delegation; verify DORA rules."],
+      ["CT","Connecticut","fpa","Full Practice Authority (after 3-year/2,000-hr collaboration period)","CT Medical Examining Board; CT Board of Examiners for Nursing","Confirm DCP drug storage/controlled-substance registration.","Verify DPH laser/medical-device supervision rules."],
+      ["DE","Delaware","fpa","Full Practice Authority (after transition/collaborative period)","DE Board of Medical Licensure; DE Board of Nursing","Verify Office of Controlled Substances / Pharmacy rules.","Confirm delegation & radiation/laser safety rules."],
+      ["FL","Florida","restricted","Supervisory Protocol (autonomous NP pathway exists for primary care—check aesthetics scope)","FL Board of Medicine; FL Board of Nursing; FL Dept. of Health","Verify clinic dispensing & Health Care Clinic license exemptions.","FL regulates electrologists/laser hair removal & medical laser supervision closely."],
+      ["GA","Georgia","restricted","Nurse Protocol Agreement","GA Composite Medical Board; GA Board of Nursing","Verify Dangerous Drug storage & dispensing rules.","GA regulates laser/light hair removal devices under Composite Medical Board."],
+      ["HI","Hawaii","fpa","Full Practice Authority","HI Medical Board; HI Board of Nursing","Verify state narcotics/Rx storage rules.","Confirm delegation & cosmetic laser supervision under HI law."],
+      ["ID","Idaho","fpa","Full Practice Authority","ID Board of Medicine; ID Board of Nursing","Verify state dispensing/storage rules.","Confirm laser delegation & radiation control registration."],
+      ["IL","Illinois","reduced","Written Collaborative Agreement (FPA available after 4,000 hrs + CE)","IL Dept. of Financial & Professional Regulation (IDFPR)","Verify IDFPR / Controlled Substance rules.","IL treats medical lasers as medical practice; confirm physician/NP delegation."],
+      ["IN","Indiana","reduced","Collaborative Practice Agreement (CPA)","Medical Licensing Board of IN; IN State Board of Nursing","Verify IN Board of Pharmacy Rx stocking rules.","Medical lasers require medical delegation/supervision; verify MLB rules."],
+      ["IA","Iowa","fpa","Full Practice Authority","IA Board of Medicine; IA Board of Nursing","Verify IA Board of Pharmacy CSA/drug storage rules.","Confirm medical laser supervision & radiation/device registration."],
+      ["KS","Kansas","fpa","Full Practice Authority (after transition requirements)","KS State Board of Healing Arts; KS State Board of Nursing","Verify state pharmacy/dispensing rules.","Confirm delegation rules for Class IIIb/IV lasers."],
+      ["KY","Kentucky","reduced","Collaborative Agreement (CAPA-NS / CAPA-CS for Rx)","KY Board of Medical Licensure; KY Board of Nursing","Verify controlled-substance/Rx storage & KASPER compliance.","Confirm KBML opinions on medical laser delegation."],
+      ["LA","Louisiana","reduced","Collaborative Practice Agreement (CPA)","LA State Board of Medical Examiners; LA State Board of Nursing","Verify LA Board of Pharmacy dispensing/stocking rules.","Verify LSBME supervision rules for laser/energy devices."],
+      ["ME","Maine","fpa","Full Practice Authority (after 24-month transition)","ME Board of Licensure in Medicine; ME State Board of Nursing","Verify controlled-substance/Rx storage compliance.","Confirm medical laser delegation & device rules."],
+      ["MD","Maryland","fpa","Full Practice Authority (with mentorship plan for new NPs)","MD Board of Physicians; MD Board of Nursing","Verify dispensing/Rx storage permits.","Verify laser/light-based device delegation under MBP."],
+      ["MA","Massachusetts","fpa","Full Practice Authority (after 2-year supervised practice)","MA Board of Registration in Medicine; MA Board of Registration in Nursing","Verify MCSR (Massachusetts Controlled Substance Registration).","Strict laser/med-spa supervision rules; verify BORM opinions."],
+      ["MI","Michigan","restricted","Practice Agreement / Written Delegation","MI Board of Medicine; MI Board of Nursing (LARA)","Verify MI controlled-substance & Rx storage rules.","MI treats medical lasers as medical acts; confirm physician delegation."],
+      ["MN","Minnesota","fpa","Full Practice Authority (after 2,080 collaborative hrs)","MN Board of Medical Practice; MN Board of Nursing","Verify Board of Pharmacy / Rx storage compliance.","Confirm laser/device delegation & radiation registration."],
+      ["MS","Mississippi","reduced","Collaborative Practice Agreement (CPA)","MS State Board of Medical Licensure; MS Board of Nursing","Verify dispensing/controlled-substance rules.","Verify MSBML cosmetic laser delegation rules."],
+      ["MO","Missouri","restricted","Collaborative Practice Arrangement (geographic proximity rules apply)","MO Board of Registration for the Healing Arts; MO State Board of Nursing","Verify BNDD / state Rx storage rules.","Confirm physician delegation & supervision rules for lasers."],
+      ["MT","Montana","fpa","Full Practice Authority","MT Board of Medical Examiners; MT Board of Nursing","Verify pharmacy/dispensing compliance.","Confirm delegation rules for Class IIIb/IV lasers."],
+      ["NE","Nebraska","fpa","Full Practice Authority (transition-to-practice agreement for new NPs)","NE DHHS Board of Medicine & Surgery; Board of Nursing","Verify Rx storage/dispensing rules.","Confirm medical laser supervision rules."],
+      ["NV","Nevada","fpa","Full Practice Authority (after transition hours for certain Rx)","NV State Board of Medical Examiners; NV State Board of Nursing","Verify NV Board of Pharmacy dispensing/stocking rules.","Confirm laser/IPL supervision & radiation control compliance."],
+      ["NH","New Hampshire","fpa","Full Practice Authority","NH Board of Medicine; NH Board of Nursing","Verify Rx storage/controlled-substance compliance.","Confirm laser/device delegation rules."],
+      ["NJ","New Jersey","reduced","Joint Protocol (for prescribing)","NJ State Board of Medical Examiners; NJ Board of Nursing","Strict CPOM rules—verify physician-led entity structure.","Verify BME rules on lasers & non-physician delegation."],
+      ["NM","New Mexico","fpa","Full Practice Authority","NM Medical Board; NM Board of Nursing","Verify state controlled-substance registration.","Confirm laser/device delegation & radiation rules."],
+      ["NY","New York","fpa","Full Practice Authority (after 3,600 hrs; written practice agreement for newer NPs)","NY State Dept. of Education (OP) — Medicine & Nursing","Strict CPOM rules—PC/PLLC ownership rules matter.","Strict rules: verify who can fire Class IIIb/IV lasers & supervise RNs."],
+      ["NC","North Carolina","restricted","Collaborative Practice Agreement (CPA)","NC Medical Board; NC Board of Nursing","Verify Rx stocking/dispensing compliance.","NC regulates laser hair removal/medical lasers under Medical Board rules."],
+      ["ND","North Dakota","fpa","Full Practice Authority","ND Board of Medicine; ND Board of Nursing","Verify pharmacy/dispensing compliance.","Confirm delegation & radiation/laser rules."],
+      ["OH","Ohio","reduced","Standard Care Arrangement (SCA)","State Medical Board of OH (SMBO); OH Board of Nursing (OBN); OH Board of Pharmacy","MUST hold a TDDD (Terminal Distributor of Dangerous Drugs) license to stock Botox/fillers/GLP-1s.","Medical lasers are the practice of medicine—strict RN/APRN delegation rules (no estheticians)."],
+      ["OK","Oklahoma","restricted","Supervision Agreement (for prescriptive authority)","OK Medical Board; OK Board of Nursing","Verify OBNDD / Rx storage rules.","Confirm delegation & laser supervision rules."],
+      ["OR","Oregon","fpa","Full Practice Authority","OR Medical Board; OR State Board of Nursing","Verify dispensing/Rx storage rules.","OR regulates advanced estheticians / laser devices specifically—check HLO rules."],
+      ["PA","Pennsylvania","reduced","Collaborative Agreement (for prescriptive authority)","PA State Board of Medicine; PA State Board of Nursing","Verify Rx storage/dispensing compliance.","Confirm medical laser delegation & supervision rules."],
+      ["RI","Rhode Island","fpa","Full Practice Authority","RI Board of Medical Licensure; RI Board of Nurse Registration","Verify CSR / Rx storage rules.","Confirm medical laser supervision rules."],
+      ["SC","South Carolina","restricted","Practice Agreement (physician supervision)","SC Board of Medical Examiners; SC Board of Nursing","Verify DHEC / controlled-substance & Rx stocking rules.","Verify BME/Board of Cosmetology rules on lasers & delegation."],
+      ["SD","South Dakota","fpa","Full Practice Authority (after 1,040 collaborative hrs)","SD Board of Medical & Osteopathic Examiners; SD Board of Nursing","Verify state Rx storage/dispensing rules.","Confirm laser delegation & radiation rules."],
+      ["TN","Tennessee","restricted","Collaborative / Supervisory Protocol","TN Board of Medical Examiners; TN Board of Nursing","Verify Rx stocking/dispensing & medical director rules.","Confirm laser/device delegation & supervision rules."],
+      ["TX","Texas","restricted","Prescriptive Authority Agreement (PAA) & Delegation Protocols","TX Medical Board (TMB); TX Board of Nursing","Strict CPOM & delegation rules; verify standing orders.","TX strongly regulates Laser Hair Removal (TDLR) & nonsurgical medical cosmetic procedures (TMB Rule 193.17)."],
+      ["UT","Utah","fpa","Full Practice Authority (transition rules for newer NPs)","UT DOPL — Medical & Nursing Boards","Verify controlled-substance license/storage.","UT licenses Master Estheticians for certain laser/IPL scope under supervision."],
+      ["VT","Vermont","fpa","Full Practice Authority (after transition period)","VT Board of Medical Practice; VT Board of Nursing","Verify Rx storage/dispensing compliance.","Confirm laser/device delegation rules."],
+      ["VA","Virginia","reduced","Practice Agreement (FPA available after 3 yrs / full-time equivalent)","VA Board of Medicine; VA Board of Nursing","Verify dispensing/Rx storage rules.","Confirm laser delegation & supervision under BOM."],
+      ["WA","Washington","fpa","Full Practice Authority","WA Medical Commission; WA State Board of Nursing","Verify pharmacy/Rx storage rules.","WA regulates cosmetic laser/energy device delegation closely."],
+      ["WV","West Virginia","reduced","Collaborative Agreement (FPA pathway after transition)","WV Board of Medicine; WV Board of Examiners for RNs","Verify Rx storage/dispensing compliance.","Confirm medical laser supervision rules."],
+      ["WI","Wisconsin","reduced","Collaborative Agreement","WI Medical Examining Board; WI Board of Nursing","Verify state dispensing/Rx storage rules.","Confirm delegation & radiation/laser rules."],
+      ["WY","Wyoming","fpa","Full Practice Authority","WY Board of Medicine; WY State Board of Nursing","Verify pharmacy/Rx storage rules.","Confirm medical laser delegation rules."],
+      ["AU","Australia (National + State)","restricted","Prescriber / Real-Time Consultation & S4 Protocols","Ahpra & National Boards; TGA; State/Territory Radiation Health","Schedule 4 (S4) injectables are prescription-only—no asynchronous bulk signing, strict TGA advertising bans & ARTG device listings.","Radiation/laser licensing is state-by-state (strictest in QLD, WA, TAS); keep operator licences, LSO certs & premises registrations current."],
+      ["NZ","New Zealand","reduced","Written Standing Order (Medicines Regs 2002)","MCNZ (Medical Council); NCNZ (Nursing Council); Medsafe","Standing orders issued by a prescriber must be reviewed regularly (typically 1–3 yrs) with documented RN competency & Medsafe-compliant supply.","Verify AS/NZS 4173 laser/IPL safety compliance, LSO protocols, HSWA duties & operator competency records."]
+    ];
+    const STATES_DB = STATES_RAW.map(([abbr, name, npTier, agreement, boards, rxNote, laserNote]) => ({ abbr, name, npTier, agreement, boards, rxNote, laserNote }));
+
+    const SAMPLE_LEADS = [
+      { id: "c1", name: "Grace & Glam Medical Spa", category: "Cat 1 (1-5)", area: "Anderson Twp (Beechmont Ave)", phone: "(513) 975-0643", website: "https://graceandglammedicalspa.com", contacts: "Dr. Marie Meyers MD; Diane Appleberry APRN", teamSize: "3-5", dmRole: "Practice Manager / Owner", injectables: "Y", lasers: "Y", dea: "Unknown", has1099: "Unknown", status: "Not Called", callDate: "", reachedWho: "", method: "", docsCount: "", hrsMo: "", slip: "", painStory: "", painScore: "", wtp: "", price: "", software: "RepeatMD", followUp: "", followContact: "", nextDate: "", notes: "BBL/Moxi lasers + injectables" },
+      { id: "c2", name: "Sanctuary DermaSPA + SALON", category: "Cat 1 (1-5)", area: "Montgomery", phone: "(513) 842-5863", website: "https://sanctuarydermaspa.com", contacts: "Dr. Lorraine Glaser-Zakem MD; Jean Jenkins Clark RN", teamSize: "5", dmRole: "RN Director / Owner", injectables: "Y", lasers: "Y", dea: "Unknown", has1099: "Unknown", status: "Not Called", callDate: "", reachedWho: "", method: "", docsCount: "", hrsMo: "", slip: "", painStory: "", painScore: "", wtp: "", price: "", software: "", followUp: "", followContact: "", nextDate: "", notes: "IPL/laser certified RN director; contact@sanctuarydermaspa.com" },
+      { id: "c3", name: "Elite Medicine Ohio", category: "Cat 1 (1-5)", area: "West Chester Twp", phone: "(513) 860-2888", website: "https://elitemedicineohio.com", contacts: "Dr. Shelli Ridge DO; Dr. Melody Hartzler PharmD", teamSize: "3-5", dmRole: "Physician Owner", injectables: "Y", lasers: "Unknown", dea: "Unknown", has1099: "Unknown", status: "Not Called", callDate: "", reachedWho: "", method: "", docsCount: "", hrsMo: "", slip: "", painStory: "", painScore: "", wtp: "", price: "", software: "", followUp: "", followContact: "", nextDate: "", notes: "Small physician-owned clinic + wellness" },
+      { id: "c4", name: "Augusta Aesthetics", category: "Cat 1 (1-5)", area: "Hyde Park / Oakley", phone: "(513) 914-6062", website: "https://augustaaesthetic.com", contacts: "Erin Glutz FNP-C", teamSize: "2-4", dmRole: "FNP Owner", injectables: "Y", lasers: "Unknown", dea: "Unknown", has1099: "Unknown", status: "Not Called", callDate: "", reachedWho: "", method: "", docsCount: "", hrsMo: "", slip: "", painStory: "", painScore: "", wtp: "", price: "", software: "", followUp: "", followContact: "", nextDate: "", notes: "Boutique injector-led spa" },
+      { id: "c5", name: "IV Rejuve MediSpa", category: "Cat 1 (1-5)", area: "Mariemont", phone: "Book/msg on site", website: "https://ivrejuvemedispa.com", contacts: "Lacey Smith FNP", teamSize: "1-2", dmRole: "FNP Owner", injectables: "Y", lasers: "Unknown", dea: "Unknown", has1099: "Unknown", status: "Not Called", callDate: "", reachedWho: "", method: "", docsCount: "", hrsMo: "", slip: "", painStory: "", painScore: "", wtp: "", price: "", software: "", followUp: "", followContact: "", nextDate: "", notes: "Solo-led control group for low-end threshold" },
+      { id: "c6", name: "Amy Brenner, MD & Associates", category: "Cat 2 (8-16)", area: "Mason", phone: "(513) 770-0787", website: "https://dramybrenner.com", contacts: "Dr. Amy Brenner MD; Dr. Jennifer Thieman MD", teamSize: "10-16+", dmRole: "Practice Manager", injectables: "Y", lasers: "Y", dea: "Y", has1099: "Unknown", status: "Not Called", callDate: "", reachedWho: "", method: "", docsCount: "", hrsMo: "", slip: "", painStory: "", painScore: "", wtp: "", price: "", software: "", followUp: "", followContact: "", nextDate: "", notes: "Multi-disciplinary + HRT/weight loss (likely DEA+TDDD+SCAs)" },
+      { id: "c7", name: "Livio Med Spa", category: "Cat 2 (8-16)", area: "Madisonville / Hyde Park", phone: "(513) 510-5436", website: "https://liviospa.com", contacts: "Lisa McMillan APRN; Dr. Paul Samuels MD", teamSize: "8-15", dmRole: "Practice Manager / Owner", injectables: "Y", lasers: "Y", dea: "Unknown", has1099: "Unknown", status: "Not Called", callDate: "", reachedWho: "", method: "", docsCount: "", hrsMo: "", slip: "", painStory: "", painScore: "", wtp: "", price: "", software: "", followUp: "", followContact: "", nextDate: "", notes: "Growing multi-provider team; BBL/Moxi lasers + injectables" },
+      { id: "c8", name: "Everglow Medical Spa", category: "Cat 2 (8-16)", area: "West Chester Twp", phone: "(513) 837-4569", website: "https://everglowcincy.com", contacts: "Dr. Ajay MD; Debbie Maquidato BSN RN", teamSize: "7-12", dmRole: "Practice Manager / Owner", injectables: "Y", lasers: "Y", dea: "Y", has1099: "Unknown", status: "Not Called", callDate: "", reachedWho: "", method: "", docsCount: "", hrsMo: "", slip: "", painStory: "", painScore: "", wtp: "", price: "", software: "", followUp: "", followContact: "", nextDate: "", notes: "Aesthetics + weight management + wellness staff" },
+      { id: "c9", name: "Atalo Aesthetics", category: "Cat 2 (8-16)", area: "Montgomery Rd", phone: "(513) 984-2000", website: "https://ataloaesthetics.com", contacts: "Check Team Page", teamSize: "8-15", dmRole: "Practice Manager", injectables: "Y", lasers: "Y", dea: "Unknown", has1099: "Unknown", status: "Not Called", callDate: "", reachedWho: "", method: "", docsCount: "", hrsMo: "", slip: "", painStory: "", painScore: "", wtp: "", price: "", software: "", followUp: "", followContact: "", nextDate: "", notes: "Sciton Dual Elite / Galderma Top Provider" },
+      { id: "c10", name: "Transform MD", category: "Cat 2 (8-16)", area: "Mason / Cincinnati", phone: "(513) 774-2043", website: "https://transformmdspa.com", contacts: "Dr. Scott Welden MD", teamSize: "8-15", dmRole: "Practice Manager / Owner", injectables: "Y", lasers: "Y", dea: "Y", has1099: "Unknown", status: "Not Called", callDate: "", reachedWho: "", method: "", docsCount: "", hrsMo: "", slip: "", painStory: "", painScore: "", wtp: "", price: "", software: "", followUp: "", followContact: "", nextDate: "", notes: "Aesthetics + longevity/wellness; verify team count" }
+    ];
+
+    const CSV_FIELDS = [
+      "name","category","area","phone","website","contacts","teamSize","dmRole",
+      "injectables","lasers","dea","has1099","status","callDate","reachedWho",
+      "method","docsCount","hrsMo","slip","painStory","painScore","wtp","price",
+      "software","followUp","followContact","nextDate","notes"
+    ];
+
+    // Add future quiz levels right here — one file forever
+    const QUIZ_BANK = [
+      {
+        id: "level1",
+        title: "Level 1 — Foundations & Ohio Terms",
+        questions: [
+          { id: "q1", type: "mc", tag: "Ohio Terminology", text: "In Ohio, what is the specific legal name of the written collaborative agreement required between an APRN/CNP and their collaborating physician?", options: ["HIPAA Business Associate Agreement (BAA)", "Standard Care Arrangement (SCA)", "Independent Practice Charter (IPC)", "Standing Pharmacy Order (SPO)"], correct: 1 },
+          { id: "q2", type: "mc", tag: "Ohio Licensing", text: "Which Ohio license must a med spa hold to legally stock prescription injectables like Botox, dermal fillers, or GLP-1s?", options: ["State Medical Board Clinic Permit (SMCP)", "DEA Schedule V Facility Certificate", "Terminal Distributor of Dangerous Drugs (TDDD)", "Ohio Cosmetology Retail License"], correct: 2 },
+          { id: "q3", type: "mc", tag: "Scope of Practice", text: "Under Ohio law, which statement about operating medical lasers (Class IIIb/IV, like BBL or Moxi) is true?", options: ["Any licensed esthetician can operate them independently", "They are treated as the practice of medicine and require proper medical licensure/delegation", "Only doctors can own them, but anyone trained by the manufacturer can fire them", "No state board oversees cosmetic lasers in Ohio"], correct: 1 },
+          { id: "q4", type: "mc", tag: "Competitor IQ", text: "You see RepeatMD on Grace & Glam's website. What does that tell you?", options: ["They already have credentialing software and you shouldn't call", "They use it for patient memberships/rewards/promos—not tracking SCAs, COIs, or TDDD renewals", "They only have 1 employee", "They are a national franchise"], correct: 1 },
+          { id: "q5", type: "mc", tag: "Insider Language", text: "Which phrase builds the most instant trust about HIPAA when talking to a med spa owner?", options: ['"We\'re military-grade HIPAA compliant and integrate with your EHR."', '"We handle all your patient charts safely in the cloud."', '"Zero patient charts, zero PHI, no EHR integration, no BAA needed—strictly staff credentials and clinic permits."', '"Don\'t worry about HIPAA, we\'re just a small startup."'], correct: 2 },
+          { id: "q6", type: "mc", tag: "Validation Signal", text: "Which call response is the STRONGEST real validation signal?", options: ['"That actually sounds really cool, send me a link when it\'s done!"', '"We just use a spreadsheet."', '"Last renewal our malpractice broker held us up for 3 days because a 1099 injector\'s COI and BLS were expired."', '"Good luck with your app!"'], correct: 2 },
+          { id: "q7", type: "open", tag: "Roleplay — Opener", text: "Write your exact 15-second opener out loud for calling Livio Med Spa (Cat 2, multi-provider, injectables + BBL/Moxi lasers). Keep it natural, non-salesy, and peer-to-peer.", hint: "Include: who you are, not selling, Ohio-specific terms, no PHI/BAA, and a quick time ask." },
+          { id: "q8", type: "open", tag: "Roleplay — Objection", text: 'The practice manager says: "We just track all that in a Google Sheet and a binder." How do you respond in 1–2 sentences without pushing or sounding defensive?', hint: "Validate their setup, then ask one sharp question about the part a spreadsheet doesn't do." },
+          { id: "q9", type: "open", tag: "Roleplay — Discovery", text: "You only have 60 seconds left with an 11-person med spa that also offers GLP-1 weight loss. Which 2 questions do you ask to uncover if they have real, payable pain?", hint: "Think about chasing 1099s/staff, past near-misses, DEA/TDDD/SCAs, and willingness to pay." },
+          { id: "q10", type: "open", tag: "Self-Check", text: "What part of these calls still makes you hesitate or feel least confident? (I’ll drill you on this specifically in Level 2.)", hint: "Be brutally honest—no points lost here." }
+        ]
+      }
+    ];
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    // Tabs
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + tab));
+      localStorage.setItem(TAB_KEY, tab);
+      if (tab === "tracker") renderTracker();
+      if (tab === "guide") renderStateGuide();
+    }
+
+    // 50-State Dynamic Training Guide
+    let selectedStateAbbr = localStorage.getItem(STATE_KEY) || "OH";
+
+    function initStateSelector() {
+      const sel = document.getElementById("stateSelect");
+      if (!sel) return;
+      const us = STATES_DB.filter(s => s.abbr !== "AU" && s.abbr !== "NZ");
+      const intl = STATES_DB.filter(s => s.abbr === "AU" || s.abbr === "NZ");
+      sel.innerHTML =
+        `<optgroup label="United States (50 States)">` +
+        us.map(s => `<option value="${s.abbr}">${s.name} (${s.abbr})</option>`).join("") +
+        `</optgroup><optgroup label="International">` +
+        intl.map(s => `<option value="${s.abbr}">${s.name} (${s.abbr})</option>`).join("") +
+        `</optgroup>`;
+      sel.value = STATES_DB.some(s => s.abbr === selectedStateAbbr) ? selectedStateAbbr : "OH";
+    }
+
+    function selectState(abbr) {
+      selectedStateAbbr = abbr;
+      localStorage.setItem(STATE_KEY, abbr);
+      renderStateGuide();
+    }
+
+    function tierLabel(tier) {
+      if (tier === "fpa") return { cls: "fpa", text: "Full Practice Authority (NP)" };
+      if (tier === "reduced") return { cls: "reduced", text: "Reduced / Collaborative (NP)" };
+      return { cls: "restricted", text: "Restricted / Supervisory (NP)" };
+    }
+
+    function renderStateGuide() {
+      const s = STATES_DB.find(x => x.abbr === selectedStateAbbr) || STATES_DB.find(x => x.abbr === "OH");
+      if (!s) return;
+      const tier = tierLabel(s.npTier);
+      const isOH = s.abbr === "OH";
+      const isAU = s.abbr === "AU";
+      const isNZ = s.abbr === "NZ";
+      const isIntl = isAU || isNZ;
+      const rxTerm = isOH ? "TDDD renewal" : isAU ? "Ahpra/S4 compliance docs" : isNZ ? "standing order renewals" : "Rx / clinic drug permits";
+      const agShort = s.agreement.split("(")[0].trim();
+      const privacyLine = isAU
+        ? "Zero patient charts, zero clinical records, no EHR integration—strictly staff Ahpra registrations, indemnity insurance, laser licences, and clinic permits."
+        : isNZ
+        ? "Zero patient charts, zero clinical records, no PMS integration—strictly staff practising certificates, indemnity insurance, standing orders, and laser/LSO certs."
+        : "Zero patient charts, zero PHI, no EHR integration, no BAA needed. It’s strictly staff credentials and clinic permits—like a digital credentialing binder.";
+      const openerPrivacy = isAU
+        ? "Zero patient records or clinical data."
+        : isNZ
+        ? "Zero patient records or clinical data."
+        : "Zero patient data, no PHI, no BAA.";
+      const clinicWord = isNZ ? "appearance medicine clinics" : isAU ? "cosmetic clinics" : "med spas";
+      const cprLabel = isIntl ? "BLS / Resus / Emergency Certs" : "BLS / ACLS";
+      const insLabel = isIntl ? "Indemnity Insurance / COI" : "Malpractice COI";
+      const deaLabel = isIntl ? "Prescriber / Poisons Authority" : "DEA Registration";
+      const openerClinicPrefix = isIntl ? s.name.split(" ")[0] + (isNZ ? " New Zealand" : "") : s.name;
+      const openerRegion = isAU ? "Australian" : isNZ ? "New Zealand" : s.name;
+
+      document.getElementById("stateMeta").innerHTML = `
+        <span class="state-badge ${tier.cls}">${isIntl ? "Strict Prescriber Oversight" : tier.text}</span>
+        <div style="margin-top:4px;">Oversight: <strong>${esc(s.boards)}</strong></div>
+      `;
+
+      document.getElementById("stateManual").innerHTML = `
+        <div class="warn" style="margin-top:0;margin-bottom:14px;">
+          <strong>Verify live before dialing:</strong> High-level cheat sheet for <strong>${esc(s.name)}</strong>. Cosmetic/med-spa rules shift frequently—spend 3 minutes verifying current regulator guidance before quoting a rule verbatim.
+        </div>
+
+        <div class="card guide-card">
+          <h3>Ready-to-Say ${esc(s.name)} Opener (Under 15 Seconds)</h3>
+          <div class="quote">
+            "Hey [Name]—this is [Your Name]. Not calling to sell anything. I’m doing quick 90-second research calls with independent ${esc(openerRegion)} ${clinicWord} to see how you track expiring back-office paperwork—like staff registrations, ${esc(agShort)} docs, ${insLabel.toLowerCase()}, and ${esc(rxTerm)}. ${openerPrivacy} Got a minute?"
+          </div>
+        </div>
+
+        <div class="card guide-card">
+          <h3>1. Who Actually Works in a ${esc(s.name)} Clinic</h3>
+          <div class="grid-2">
+            <div class="mini"><strong>${isIntl ? "Prescribing Doctor / Medical Director" : "Medical Director / Collaborating MD"}</strong>${isAU ? "Ahpra-registered doctor managing real-time S4 consultations, protocols & clinical governance." : isNZ ? "MCNZ-registered doctor issuing standing orders and holding clinical/legal oversight." : "Physician (MD/DO) backing clinical oversight, Good Faith Exams, and delegation protocols."}</div>
+            <div class="mini"><strong>${isIntl ? "Nurse Injector / NP" : "APRN / NP (Nurse Practitioner)"}</strong>${isAU ? "RN/NP must meet Ahpra experience rules (e.g., general post-reg experience) & live consultation rules." : isNZ ? "RNs work under valid written Standing Orders & documented competency (NCNZ)." : `Tier: <em>${tier.text}</em>. Key document: <strong>${esc(s.agreement)}</strong>.`}</div>
+            <div class="mini"><strong>${isIntl ? "Dermal / Laser Therapist" : "RN (Registered Nurse) Injector"}</strong>${isAU ? "Check state radiation rules (e.g., QLD/WA/TAS) before assuming a therapist can fire Class 4 lasers/IPL." : isNZ ? "Operates laser/IPL under HSWA duties, AS/NZS 4173 safety standards & LSO protocols." : "Administers injectables under proper delegation/standing orders. Cannot diagnose or do initial Good Faith Exams."}</div>
+            <div class="mini"><strong>Contractors / Visiting Injectors</strong>Part-time or visiting providers not on full-time payroll. Owners hate chasing them for renewed ${insLabel.toLowerCase()} and certs.</div>
+            <div class="mini"><strong>Beauty Therapists / Support Staff</strong>Facials, skin prep, retail. Keep clear boundaries on who is legally qualified for medical/energy devices.</div>
+            <div class="mini"><strong>Practice / Clinic Manager (Your Best Call)</strong>At 8–16 person clinics (Cat 2), this person usually owns renewals, onboarding packets, and chasing docs.</div>
+          </div>
+        </div>
+
+        <div class="card guide-card">
+          <h3>2. Core Compliance Documents (${esc(s.name)} Snapshot)</h3>
+          <div class="table-wrap" style="border:none;">
+            <table>
+              <thead><tr><th>Document</th><th>${esc(s.name)} Specific Note</th></tr></thead>
+              <tbody>
+                <tr><td><strong>${isIntl ? "Prescriber / Standing Order" : "Medical Director / NP Agreement"}</strong> <span class="pill">${s.abbr}</span></td><td>${esc(s.agreement)}</td></tr>
+                <tr><td><strong>${isAU ? "S4 / TGA Compliance" : isNZ ? "Medsafe / Standing Orders" : "Rx / Clinic Drug Permit"}</strong> <span class="pill">${s.abbr}</span></td><td>${esc(s.rxNote)}</td></tr>
+                <tr><td><strong>Laser / Device Docs</strong> <span class="pill">${s.abbr}</span></td><td>${esc(s.laserNote)}</td></tr>
+                <tr><td><strong>${insLabel}</strong></td><td>Track active coverage & policy expiry dates (plus clinic naming / <em>Additional Insured</em> where required) for staff & contractors.</td></tr>
+                <tr><td><strong>${cprLabel}</strong></td><td>Emergency / anaphylaxis & CPR certifications (typically renewed every 1–2 years across clinical staff).</td></tr>
+                <tr><td><strong>${deaLabel}</strong></td><td>${isIntl ? "Verify prescribing scope, annual practising certificates & scheduled medicine authorisations." : "Key for clinics offering GLP-1 weight loss, IV therapy, or hormone/HRT programs."}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card guide-card">
+          <h3>3. Privacy Trust Line & Competitor Gaps</h3>
+          <div class="quote">"${privacyLine}"</div>
+          <ul>
+            <li><strong>${isIntl ? "Cliniko / Timely / Halaxy / Pabau / Aesthetic Record:" : "RepeatMD / Boulevard / Aesthetic Record / Zenoti:"}</strong> Booking, charting, memberships, POS. Ask: <em>"Does it actually chase contractors for renewed ${insLabel.toLowerCase()}, ${esc(agShort)} docs, and ${esc(rxTerm)}—or do those still live in a folder somewhere?"</em></li>
+            <li><strong>${isIntl ? "Xero / Employment Hero / Gusto:" : "Gusto / Rippling / BambooHR:"}</strong> Built for payroll/HR—weak on visiting contractor certs, standing orders, and laser/device permits.</li>
+            <li><strong>Enterprise Healthcare Credentialing:</strong> Built for hospitals—expensive overkill for a 5–15 person clinic.</li>
+            <li><strong>Google Drive + Excel + 3-Ring Binder:</strong> Your #1 real competitor. Doesn’t chase staff for you.</li>
+          </ul>
+        </div>
+
+        <div class="card guide-card">
+          <h3>4. Insider Phrasing & Objections</h3>
+          <div class="grid-2">
+            <div class="mini"><strong>Say "Provider credentials / staff certs"</strong>Not "employee documents"</div>
+            <div class="mini"><strong>Say "${esc(agShort)}"</strong>Not "doctor contract"</div>
+            <div class="mini"><strong>Say "${cprLabel}"</strong>Not "CPR card"</div>
+            <div class="mini"><strong>Say "${isIntl ? "Regulator audit / insurance renewal" : "State board inspection / malpractice renewal"}"</strong>Not "government audit"</div>
+          </div>
+          <h4>Objections</h4>
+          <ul>
+            <li><strong>"I'm busy."</strong> → <em>"Totally fair—bad timing. Better 2-minute window tomorrow, or send a two-line text and leave you alone?"</em></li>
+            <li><strong>"We just use a spreadsheet."</strong> → <em>"Most clinics do. Does the spreadsheet actually chase your staff to upload the new cert, or is that part still on you?"</em></li>
+            <li><strong>"Not interested."</strong> → <em>"No worries at all—I’m not pitching anything anyway. Appreciate you picking up, have a good one."</em></li>
+          </ul>
+        </div>
+
+        <div class="card guide-card">
+          <h3>5. How to Assess Pain & Read the Business (For Early Reps)</h3>
+          <p style="font-size:0.88rem;color:#cbd5e1;margin-bottom:10px;">Your job is <strong>not</strong> to convince them it’s a problem. Your job is to find out if the problem is already costing them <strong>Time, Money, or Risk</strong>—and log it honestly.</p>
+          <div class="table-wrap" style="border:none;">
+            <table>
+              <thead><tr><th>Score</th><th>What They Sound Like</th><th>What It Means for Business</th></tr></thead>
+              <tbody>
+                <tr><td><strong style="color:var(--muted);">1</strong></td><td>"Takes 10 minutes a year, we're totally sorted."</td><td>No buyer. Move on fast—don't pitch.</td></tr>
+                <tr><td><strong style="color:var(--muted);">2</strong></td><td>"Yeah, it's a bit annoying when renewals hit."</td><td>Mild annoyance. Won't pull out a card.</td></tr>
+                <tr><td><strong style="color:var(--yellow);">3</strong></td><td>"I spend an hour or two chasing contractors for PDFs."</td><td>Real friction. Watch if volume grows (e.g. hiring or 2nd site).</td></tr>
+                <tr><td><strong style="color:var(--green);">4</strong></td><td>"We scrambled before our insurance renewal / inspection last year."</td><td>Strong buyer signal. Ask for follow-up demo!</td></tr>
+                <tr><td><strong style="color:var(--green);">5</strong></td><td>"Someone just lapsed or we're expanding—what does it cost?"</td><td>Urgent buyer. Book 10-min walkthrough immediately.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h4>The 4-Part Business Check (Log These Every Call)</h4>
+          <ul>
+            <li><strong>1. Volume (Can they feel it?):</strong> How many total active docs/certs across staff + contractors + devices? (Under 10 = low pain. 25–60+ = real pain.)</li>
+            <li><strong>2. Proof of Pain (Not hypothetical):</strong> Did something actually slip, delay an insurance renewal, or eat real hours in the last 12 months?</li>
+            <li><strong>3. Buyer / Owner:</strong> Who actually gets yelled at if a cert lapses—and who holds the company card? (Usually the <strong>Practice Manager</strong> or <strong>Owner</strong>.)</li>
+            <li><strong>4. Polite Lie Detector:</strong> Ignore <em>"that sounds cool!"</em> Ask: <em>"Is this a small monthly bill you'd actually pay to make disappear, or is your current setup honestly fine?"</em></li>
+          </ul>
+        </div>
+      `;
+    }
+
+    // Tracker logic
+    let leads = (() => {
+      try {
+        const raw = localStorage.getItem(LEADS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      localStorage.setItem(LEADS_KEY, JSON.stringify(SAMPLE_LEADS));
+      return structuredClone(SAMPLE_LEADS);
+    })();
+
+    function persistLeads() { localStorage.setItem(LEADS_KEY, JSON.stringify(leads)); }
+    function avg(nums) {
+      const v = nums.map(Number).filter(n => !isNaN(n) && n > 0);
+      return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : "—";
+    }
+    function pct(n, d) { return d ? Math.round((n / d) * 100) + "%" : "—"; }
+    function statsFor(list) {
+      const dialed = list.filter(l => l.status !== "Not Called").length;
+      const completed = list.filter(l => l.status === "Completed");
+      return {
+        total: list.length, dialed, completed: completed.length,
+        connectRate: pct(completed.length, dialed),
+        avgPain: avg(completed.map(l => l.painScore)),
+        avgDocs: avg(completed.map(l => l.docsCount)),
+        avgHrs: avg(completed.map(l => l.hrsMo)),
+        slipRate: pct(completed.filter(l => l.slip === "Y").length, completed.length),
+        wtpRate: pct(completed.filter(l => l.wtp === "Y").length, completed.length),
+        followY: list.filter(l => l.followUp === "Y").length
+      };
+    }
+
+    function renderTracker() {
+      const all = statsFor(leads);
+      const c1 = statsFor(leads.filter(l => l.category === "Cat 1 (1-5)"));
+      const c2 = statsFor(leads.filter(l => l.category === "Cat 2 (8-16)"));
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="card"><div class="kpi-label">Total Leads</div><div class="kpi-value">${all.total}</div><div class="kpi-sub">${all.dialed} dialed</div></div>
+        <div class="card"><div class="kpi-label">Completed Calls</div><div class="kpi-value">${all.completed}</div><div class="kpi-sub">${all.connectRate} connect rate</div></div>
+        <div class="card"><div class="kpi-label">Avg Pain Score</div><div class="kpi-value">${all.avgPain}</div><div class="kpi-sub">Target: 4.0+</div></div>
+        <div class="card"><div class="kpi-label">Past Slip / Audit</div><div class="kpi-value">${all.slipRate}</div><div class="kpi-sub">of completed calls</div></div>
+        <div class="card"><div class="kpi-label">Willing to Pay</div><div class="kpi-value">${all.wtpRate}</div><div class="kpi-sub">marked "Y"</div></div>
+        <div class="card"><div class="kpi-label">Demo Follow-Ups</div><div class="kpi-value">${all.followY}</div><div class="kpi-sub">consented leads</div></div>
+      `;
+
+      const methods = {};
+      leads.forEach(l => { if (l.method) methods[l.method] = (methods[l.method] || 0) + 1; });
+      const entries = Object.entries(methods).sort((a, b) => b[1] - a[1]);
+      const maxM = entries.length ? entries[0][1] : 1;
+      const bars = entries.length
+        ? entries.map(([m, cnt]) => `<div class="bar-item"><div class="bar-label" title="${esc(m)}">${esc(m)}</div><div class="bar-track"><div class="bar-fill" style="width:${(cnt / maxM) * 100}%"></div></div><div>${cnt}</div></div>`).join("")
+        : `<div style="color:var(--muted);font-size:0.8rem;">Log completed calls to see tracking method breakdown.</div>`;
+
+      document.getElementById("compareGrid").innerHTML = `
+        <div class="card compare-card"><h3><span>Cat 1: Small Boutiques (1–5)</span><span class="badge cat-1">${c1.total} leads</span></h3>
+          <div class="stat-row"><span>Completed / Dialed</span><strong>${c1.completed} / ${c1.dialed} (${c1.connectRate})</strong></div>
+          <div class="stat-row"><span>Avg Pain Score (1–5)</span><strong>${c1.avgPain}</strong></div>
+          <div class="stat-row"><span>Avg Docs/Certs Tracked</span><strong>${c1.avgDocs}</strong></div>
+          <div class="stat-row"><span>Avg Chasing Hrs/Mo</span><strong>${c1.avgHrs}</strong></div>
+          <div class="stat-row"><span>Slip Rate / WTP Rate</span><strong>${c1.slipRate} / ${c1.wtpRate}</strong></div>
+        </div>
+        <div class="card compare-card"><h3><span>Cat 2: Multi-Provider (8–16)</span><span class="badge cat-2">${c2.total} leads</span></h3>
+          <div class="stat-row"><span>Completed / Dialed</span><strong>${c2.completed} / ${c2.dialed} (${c2.connectRate})</strong></div>
+          <div class="stat-row"><span>Avg Pain Score (1–5)</span><strong>${c2.avgPain}</strong></div>
+          <div class="stat-row"><span>Avg Docs/Certs Tracked</span><strong>${c2.avgDocs}</strong></div>
+          <div class="stat-row"><span>Avg Chasing Hrs/Mo</span><strong>${c2.avgHrs}</strong></div>
+          <div class="stat-row"><span>Slip Rate / WTP Rate</span><strong>${c2.slipRate} / ${c2.wtpRate}</strong></div>
+        </div>
+        <div class="card compare-card"><h3><span>Current Tracking Methods</span><span style="color:var(--muted);font-size:0.75rem;">All logged</span></h3>${bars}</div>
+      `;
+
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cat = document.getElementById("catFilter").value;
+      const st = document.getElementById("statusFilter").value;
+      const filtered = leads.filter(l => {
+        if (cat !== "ALL" && l.category !== cat) return false;
+        if (st !== "ALL" && l.status !== st) return false;
+        if (q) {
+          const hay = [l.name, l.area, l.contacts, l.notes, l.painStory, l.software, l.method].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("tableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="11" class="empty">No leads match your filters. Click "+ Add Lead" or "Load Cincy Sample".</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(l => {
+        const pn = Number(l.painScore);
+        const pc = pn >= 4 ? "pain-hi" : pn === 3 ? "pain-mid" : "pain-lo";
+        const sc = l.status === "Completed" ? "st-completed" : l.status === "Not Called" ? "st-not-called" : l.status === "Not Interested" ? "st-dead" : "st-progress";
+        return `
+          <tr>
+            <td><strong>${esc(l.name)}</strong><div class="clinic-sub">${esc(l.area)}${l.phone ? " · " + esc(l.phone) : ""}</div>${l.website ? `<a class="link" href="${esc(l.website)}" target="_blank" rel="noopener">Website ↗</a>` : ""}</td>
+            <td><span class="badge ${l.category === "Cat 2 (8-16)" ? "cat-2" : "cat-1"}">${esc(l.category)}</span></td>
+            <td><span class="badge ${sc}">${esc(l.status)}</span></td>
+            <td>${esc(l.method || "—")}</td>
+            <td>${esc(l.docsCount || "—")}</td>
+            <td>${esc(l.hrsMo || "—")}</td>
+            <td>${esc(l.slip || "—")}</td>
+            <td><span class="${pc}">${esc(l.painScore || "—")}</span></td>
+            <td>${esc(l.wtp || "—")}${l.price ? ` ($${esc(l.price)})` : ""}</td>
+            <td>${l.followUp === "Y" ? `<span style="color:var(--green)">Yes</span>` : esc(l.followUp || "—")}${l.nextDate ? `<div class="clinic-sub">${esc(l.nextDate)}</div>` : ""}</td>
+            <td><div class="row-actions"><button onclick="openModal('${esc(l.id)}')">Edit / Log</button><button class="btn-danger" onclick="deleteLead('${esc(l.id)}')">Del</button></div></td>
+          </tr>`;
+      }).join("");
+    }
+
+    function openModal(id = null) {
+      document.getElementById("leadForm").reset();
+      document.getElementById("f_id").value = "";
+      if (id) {
+        const l = leads.find(x => x.id === id);
+        if (!l) return;
+        document.getElementById("modalTitle").textContent = "Log / Edit: " + l.name;
+        document.getElementById("f_id").value = l.id;
+        CSV_FIELDS.forEach(k => { const el = document.getElementById("f_" + k); if (el) el.value = l[k] ?? ""; });
+      } else {
+        document.getElementById("modalTitle").textContent = "Add New Lead";
+      }
+      document.getElementById("modalBg").classList.add("open");
+    }
+    function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
+    function saveLead(e) {
+      e.preventDefault();
+      const id = document.getElementById("f_id").value || ("lead_" + Date.now());
+      const obj = { id };
+      CSV_FIELDS.forEach(k => { const el = document.getElementById("f_" + k); obj[k] = el ? el.value.trim() : ""; });
+      const idx = leads.findIndex(x => x.id === id);
+      if (idx >= 0) leads[idx] = obj; else leads.unshift(obj);
+      persistLeads(); closeModal(); renderTracker(); toast("Lead saved!");
+    }
+    function deleteLead(id) {
+      if (!confirm("Delete this lead?")) return;
+      leads = leads.filter(x => x.id !== id); persistLeads(); renderTracker(); toast("Deleted");
+    }
+    function loadSample() {
+      if (leads.length && !confirm("Replace current list with the 10 Cincinnati sample med spas?")) return;
+      leads = structuredClone(SAMPLE_LEADS); persistLeads(); renderTracker(); toast("Loaded Cincinnati sample");
+    }
+    function clearAll() {
+      if (!confirm("Clear all leads to start a fresh batch?")) return;
+      leads = []; persistLeads(); renderTracker(); toast("Cleared");
+    }
+    function csvEscape(v) {
+      const s = String(v ?? "");
+      return (s.includes(",") || s.includes('"') || s.includes("\n")) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+    function exportCSV() {
+      const rows = [CSV_FIELDS.join(","), ...leads.map(l => CSV_FIELDS.map(k => csvEscape(l[k])).join(","))];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" }));
+      a.download = "certguard_leads_" + new Date().toISOString().slice(0, 10) + ".csv";
+      a.click(); toast("CSV exported!");
+    }
+    function parseCSV(text) {
+      const rows = []; let row = [], val = "", inQ = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], n = text[i + 1];
+        if (inQ) { if (c === '"' && n === '"') { val += '"'; i++; } else if (c === '"') inQ = false; else val += c; }
+        else {
+          if (c === '"') inQ = true;
+          else if (c === ",") { row.push(val); val = ""; }
+          else if (c === "\n" || (c === "\r" && n === "\n")) { row.push(val); rows.push(row); row = []; val = ""; if (c === "\r") i++; }
+          else val += c;
+        }
+      }
+      if (val.length || row.length) { row.push(val); rows.push(row); }
+      return rows;
+    }
+    function importCSV(ev) {
+      const file = ev.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const rows = parseCSV(r.result); if (rows.length < 2) return toast("CSV is empty");
+        const headers = rows[0].map(h => h.trim());
+        leads = rows.slice(1).filter(x => x.some(y => y.trim())).map((row, i) => {
+          const obj = { id: "imp_" + Date.now() + "_" + i };
+          CSV_FIELDS.forEach(k => { const idx = headers.indexOf(k); obj[k] = idx >= 0 ? (row[idx] || "").trim() : ""; });
+          if (!obj.name && row[0]) obj.name = row[0].trim();
+          if (!obj.status) obj.status = "Not Called";
+          if (!obj.category) obj.category = "Cat 1 (1-5)";
+          return obj;
+        });
+        persistLeads(); renderTracker(); toast(`Imported ${leads.length} leads`);
+      };
+      r.readAsText(file); ev.target.value = "";
+    }
+
+    // Quiz Lab logic
+    let currentQuiz = QUIZ_BANK[0];
+    let lastPayload = null;
+
+    function initQuizSelector() {
+      const sel = document.getElementById("quizLevelSelect");
+      sel.innerHTML = QUIZ_BANK.map(q => `<option value="${q.id}">${esc(q.title)}</option>`).join("");
+    }
+    function switchQuizLevel() {
+      const id = document.getElementById("quizLevelSelect").value;
+      currentQuiz = QUIZ_BANK.find(q => q.id === id) || QUIZ_BANK[0];
+      document.getElementById("resultBox").classList.remove("open");
+      lastPayload = null;
+      renderQuiz();
+    }
+    function renderQuiz() {
+      const form = document.getElementById("quizForm");
+      form.innerHTML = currentQuiz.questions.map((q, idx) => q.type === "mc"
+        ? `<div class="q-card"><div class="q-head"><span class="q-tag">${esc(q.tag)}</span><span style="font-size:0.74rem;color:var(--muted);">Q${idx + 1} · Auto-graded</span></div><div class="q-text">${esc(q.text)}</div><div class="opts">${q.options.map((o, oi) => `<label class="opt"><input type="radio" name="${q.id}" value="${oi}" onchange="saveQuizDraft()" /><span>${esc(o)}</span></label>`).join("")}</div></div>`
+        : `<div class="q-card"><div class="q-head"><span class="q-tag">${esc(q.tag)}</span><span style="font-size:0.74rem;color:var(--muted);">Q${idx + 1} · Graded in Chat</span></div><div class="q-text">${esc(q.text)}</div><textarea id="${q.id}" placeholder="Type how you'd actually say it out loud..." oninput="saveQuizDraft()"></textarea>${q.hint ? `<div class="hint">Tip: ${esc(q.hint)}</div>` : ""}</div>`
+      ).join("");
+      loadQuizDraft();
+    }
+    function saveQuizDraft() {
+      const data = { student: document.getElementById("studentName").value, confidence: document.getElementById("confidence").value, answers: {} };
+      currentQuiz.questions.forEach(q => {
+        if (q.type === "mc") { const c = document.querySelector(`input[name="${q.id}"]:checked`); if (c) data.answers[q.id] = c.value; }
+        else { data.answers[q.id] = document.getElementById(q.id).value; }
+      });
+      localStorage.setItem(QUIZ_DRAFT_PREFIX + currentQuiz.id, JSON.stringify(data));
+    }
+    function loadQuizDraft() {
+      try {
+        const raw = localStorage.getItem(QUIZ_DRAFT_PREFIX + currentQuiz.id);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.student) document.getElementById("studentName").value = data.student;
+        if (data.confidence) document.getElementById("confidence").value = data.confidence;
+        currentQuiz.questions.forEach(q => {
+          const val = data.answers?.[q.id]; if (val === undefined) return;
+          if (q.type === "mc") { const r = document.querySelector(`input[name="${q.id}"][value="${val}"]`); if (r) r.checked = true; }
+          else { document.getElementById(q.id).value = val; }
+        });
+      } catch (e) {}
+    }
+    function generateResults() {
+      let mcCorrect = 0, mcTotal = 0;
+      const items = currentQuiz.questions.map((q, idx) => {
+        if (q.type === "mc") {
+          mcTotal++;
+          const c = document.querySelector(`input[name="${q.id}"]:checked`);
+          const val = c ? Number(c.value) : null;
+          const ok = val === q.correct; if (ok) mcCorrect++;
+          return { number: idx + 1, tag: q.tag, type: "mc", selectedText: val !== null ? q.options[val] : "(unanswered)", correct: ok };
+        }
+        return { number: idx + 1, tag: q.tag, type: "open", response: document.getElementById(q.id).value.trim() || "(blank)" };
+      });
+      lastPayload = {
+        quiz: currentQuiz.title,
+        student: document.getElementById("studentName").value.trim() || "Anonymous",
+        confidenceBefore: Number(document.getElementById("confidence").value),
+        completedAt: new Date().toISOString(),
+        mcScore: `${mcCorrect}/${mcTotal}`,
+        mcPercent: Math.round((mcCorrect / mcTotal) * 100),
+        items
+      };
+      document.getElementById("scorePill").textContent = `MC Score: ${lastPayload.mcScore} (${lastPayload.mcPercent}%) — Ready for Chat Grading`;
+      document.getElementById("exportPreview").textContent = formatReport(lastPayload);
+      document.getElementById("resultBox").classList.add("open");
+      document.getElementById("resultBox").scrollIntoView({ behavior: "smooth" });
+    }
+    function formatReport(p) {
+      const lines = [`=== CERTGUARD QUIZ EXPORT ===`, `Quiz: ${p.quiz}`, `Name: ${p.student} | Confidence: ${p.confidenceBefore}/5`, `Multiple Choice Score: ${p.mcScore} (${p.mcPercent}%)`, `Completed: ${new Date(p.completedAt).toLocaleString()}`, ``];
+      p.items.forEach(it => {
+        if (it.type === "mc") lines.push(`Q${it.number} [${it.tag}] — ${it.correct ? "CORRECT" : "WRONG"}`, `  Answer: ${it.selectedText}`, ``);
+        else lines.push(`Q${it.number} [${it.tag}] (OPEN-ENDED)`, `  ${it.response}`, ``);
+      });
+      return lines.join("\n");
+    }
+    async function copyResults() {
+      if (!lastPayload) generateResults();
+      try { await navigator.clipboard.writeText(formatReport(lastPayload)); toast("Copied for chat grading!"); }
+      catch (e) { alert("Select the text below and press Ctrl+C."); }
+    }
+    function downloadJSON() {
+      if (!lastPayload) generateResults();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(lastPayload, null, 2)], { type: "application/json" }));
+      a.download = `certguard_${currentQuiz.id}_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click(); toast("JSON downloaded!");
+    }
+    function resetQuiz() {
+      if (!confirm("Reset answers for this quiz level?")) return;
+      localStorage.removeItem(QUIZ_DRAFT_PREFIX + currentQuiz.id);
+      document.getElementById("quizForm").reset();
+      document.getElementById("resultBox").classList.remove("open");
+      lastPayload = null;
+    }
+
+    // Boot
+    initStateSelector();
+    renderStateGuide();
+    initQuizSelector();
+    renderQuiz();
+    const savedTab = localStorage.getItem(TAB_KEY);
+    switchTab(["tracker","guide","quiz"].includes(savedTab) ? savedTab : "tracker");
+  </script>
+</body>
+</html>
