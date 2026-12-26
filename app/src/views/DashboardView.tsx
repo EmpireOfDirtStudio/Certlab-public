@@ -8,6 +8,10 @@ import {
   FileText,
   Download,
   Plus,
+  AlertTriangle,
+  Clock,
+  ShieldCheck,
+  Eye,
 } from 'lucide-react';
 import type { ComplianceRecord, RecordStatus, StorefrontState } from '../types';
 import {
@@ -44,6 +48,7 @@ export function DashboardView({
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | RecordStatus>('all');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [previewRecId, setPreviewRecId] = useState<string | null>(null);
   const [newItemId, setNewItemId] = useState(state.items[0]?.id ?? '');
   const [newReq, setNewReq] = useState(state.templates.find((t) => t.enabled)?.name ?? '');
   const [newDate, setNewDate] = useState('');
@@ -64,6 +69,7 @@ export function DashboardView({
     return { expired, soon, valid, pending };
   }, [state.records]);
 
+  const total = Math.max(1, state.records.length);
   const score = useMemo(() => computeComplianceScore(state.records), [state.records]);
 
   const filtered = useMemo(() => {
@@ -91,6 +97,11 @@ export function DashboardView({
       });
   }, [state.records, state.items, search, filter]);
 
+  const previewRec = previewRecId ? state.records.find((r) => r.id === previewRecId) : null;
+  const previewItem = previewRec ? state.items.find((i) => i.id === previewRec.itemId) : undefined;
+  const previewStatus = previewRec ? getRecordStatus(previewRec) : 'valid';
+  const previewDays = previewRec ? daysUntil(previewRec.expiresAt) : 0;
+
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newItemId || !newReq || !newDate) return;
@@ -101,16 +112,14 @@ export function DashboardView({
   };
 
   return (
-    <div>
+    <div className="fade-in">
       {/* KPI Strip */}
       <div className="kpi-grid">
         <div className="kpi-card">
           <div>
-            <div className="kpi-label">Audit Score</div>
+            <div className="kpi-label">Audit Readiness</div>
             <div className="kpi-value tabular">{score}%</div>
-            <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2 }}>
-              {state.records.length} tracked records
-            </div>
+            <div className="kpi-sub">{state.records.length} tracked records</div>
           </div>
           <ScoreRing score={score} />
         </div>
@@ -121,11 +130,11 @@ export function DashboardView({
             <div className="kpi-value tabular" style={{ color: counts.expired > 0 ? 'var(--red)' : 'var(--ink)' }}>
               {counts.expired}
             </div>
-            <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2 }}>Needs immediate upload</div>
+            <div className="kpi-sub">{counts.expired > 0 ? 'Immediate follow-up' : 'All clear today'}</div>
           </div>
-          <span className={`badge ${counts.expired > 0 ? 'badge-expired' : 'badge-valid'}`}>
-            {counts.expired > 0 ? 'Action' : 'Clear'}
-          </span>
+          <div className="kpi-icon-box" style={{ background: counts.expired > 0 ? 'var(--red-soft)' : 'var(--teal-soft)', color: counts.expired > 0 ? 'var(--red)' : 'var(--teal)' }}>
+            <AlertTriangle size={17} />
+          </div>
         </div>
 
         <div className="kpi-card">
@@ -134,25 +143,48 @@ export function DashboardView({
             <div className="kpi-value tabular" style={{ color: counts.soon > 0 ? 'var(--amber)' : 'var(--ink)' }}>
               {counts.soon}
             </div>
-            <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2 }}>Auto-chasing active</div>
+            <div className="kpi-sub">Auto-reminders active</div>
           </div>
-          <span className="badge badge-soon">Upcoming</span>
+          <div className="kpi-icon-box" style={{ background: 'var(--amber-soft)', color: 'var(--amber)' }}>
+            <Clock size={17} />
+          </div>
         </div>
 
         <div className="kpi-card">
           <div>
-            <div className="kpi-label">Valid / Review</div>
+            <div className="kpi-label">Valid On File</div>
             <div className="kpi-value tabular" style={{ color: 'var(--teal)' }}>
               {counts.valid}
               {counts.pending > 0 && (
-                <span style={{ fontSize: 14, color: 'var(--accent)', marginLeft: 6 }}>
-                  +{counts.pending} rev
+                <span style={{ fontSize: 13, color: 'var(--accent)', marginLeft: 7, fontWeight: 600 }}>
+                  +{counts.pending} review
                 </span>
               )}
             </div>
-            <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 2 }}>Audit-ready on file</div>
+            <div className="kpi-sub">Verified &amp; audit-ready</div>
           </div>
-          <span className="badge badge-valid">Ready</span>
+          <div className="kpi-icon-box" style={{ background: 'var(--teal-soft)', color: 'var(--teal)' }}>
+            <ShieldCheck size={17} />
+          </div>
+        </div>
+      </div>
+
+      {/* Compliance Health Breakdown Bar */}
+      <div className="health-strip">
+        <div className="health-bar-track">
+          <div className="health-seg" style={{ width: `${(counts.valid / total) * 100}%`, background: '#0f766e' }} />
+          <div className="health-seg" style={{ width: `${(counts.pending / total) * 100}%`, background: '#1d4ed8' }} />
+          <div className="health-seg" style={{ width: `${(counts.soon / total) * 100}%`, background: '#d97706' }} />
+          <div className="health-seg" style={{ width: `${(counts.expired / total) * 100}%`, background: '#dc2626' }} />
+        </div>
+        <div className="health-legend">
+          <div className="legend-items">
+            <span className="legend-item"><span className="legend-dot" style={{ background: '#0f766e' }} />Valid ({counts.valid})</span>
+            <span className="legend-item"><span className="legend-dot" style={{ background: '#1d4ed8' }} />Pending Review ({counts.pending})</span>
+            <span className="legend-item"><span className="legend-dot" style={{ background: '#d97706' }} />Due ≤30d ({counts.soon})</span>
+            <span className="legend-item"><span className="legend-dot" style={{ background: '#dc2626' }} />Expired ({counts.expired})</span>
+          </div>
+          <span style={{ fontSize: 11, fontWeight: 500 }}>Non-patient business records only</span>
         </div>
       </div>
 
@@ -205,23 +237,23 @@ export function DashboardView({
                 <th>Requirement</th>
                 <th>Expiration</th>
                 <th>Status</th>
-                <th>Document</th>
+                <th>On-File Document</th>
                 <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', padding: 36, color: 'var(--muted)' }}>
-                    No compliance records match your filter.
+                  <td colSpan={6} style={{ textAlign: 'center', padding: 40, color: 'var(--muted)' }}>
+                    No compliance records match your current search or filter.
                   </td>
                 </tr>
               ) : (
-                filtered.map(({ rec, item, status, days }) => (
+                filtered.map(({ rec, item, status, days }, idx) => (
                   <tr key={rec.id}>
                     <td>
                       <div className="entity-cell">
-                        <span className={`avatar ${item?.category === 'asset' ? 'asset' : ''}`}>
+                        <span className={`avatar ${item?.category === 'asset' ? 'asset' : `tone-${idx % 4}`}`}>
                           {getInitials(item?.name ?? '?')}
                         </span>
                         <div>
@@ -230,7 +262,7 @@ export function DashboardView({
                         </div>
                       </div>
                     </td>
-                    <td>{rec.requirementName}</td>
+                    <td style={{ fontWeight: 500 }}>{rec.requirementName}</td>
                     <td className="tabular">
                       {status === 'pending' && rec.pendingDate ? (
                         <div>
@@ -248,13 +280,15 @@ export function DashboardView({
                     <td>
                       <StatusBadge status={status} daysLeft={days} />
                     </td>
-                    <td style={{ fontSize: 12, color: 'var(--ink-2)' }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                        <FileText size={13} color="#64748b" />
-                        {status === 'pending' && rec.pendingFileName
-                          ? rec.pendingFileName
-                          : rec.fileName ?? '—'}
-                      </span>
+                    <td>
+                      <button className="doc-link" onClick={() => setPreviewRecId(rec.id)}>
+                        <FileText size={13} />
+                        <span>
+                          {status === 'pending' && rec.pendingFileName
+                            ? rec.pendingFileName
+                            : rec.fileName ?? '—'}
+                        </span>
+                      </button>
                     </td>
                     <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                       {status === 'pending' ? (
@@ -267,7 +301,14 @@ export function DashboardView({
                           </button>
                         </div>
                       ) : (
-                        <div style={{ display: 'inline-flex', gap: 6 }}>
+                        <div style={{ display: 'inline-flex', gap: 4 }}>
+                          <button
+                            className="btn btn-sm btn-ghost"
+                            onClick={() => setPreviewRecId(rec.id)}
+                            title="Inspect document details"
+                          >
+                            <Eye size={13} />
+                          </button>
                           <button
                             className="btn btn-sm btn-ghost"
                             onClick={() => onOpenMagicLink(rec.id)}
@@ -275,10 +316,7 @@ export function DashboardView({
                           >
                             <ExternalLink size={13} /> Magic Link
                           </button>
-                          <button
-                            className="btn btn-sm"
-                            onClick={() => onSendReminder(rec)}
-                          >
+                          <button className="btn btn-sm" onClick={() => onSendReminder(rec)}>
                             <Send size={13} /> Remind
                           </button>
                         </div>
@@ -291,6 +329,87 @@ export function DashboardView({
           </table>
         </div>
       </div>
+
+      {/* Document Preview Slide-Over Drawer */}
+      {previewRec && (
+        <div className="drawer-backdrop" onClick={() => setPreviewRecId(null)}>
+          <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="card-head">
+              <div>
+                <h3 style={{ fontSize: 15 }}>Record Details</h3>
+                <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{state.orgName}</div>
+              </div>
+              <button className="btn btn-sm btn-ghost" onClick={() => setPreviewRecId(null)}>
+                <X size={16} />
+              </button>
+            </div>
+
+            <div style={{ padding: 20, flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <div className="doc-preview-box">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--muted)' }}>
+                    Document Preview
+                  </span>
+                  <StatusBadge status={previewStatus} daysLeft={previewDays} />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, margin: '18px 0' }}>
+                  <div className="preview-line" style={{ width: '78%' }} />
+                  <div className="preview-line" style={{ width: '92%' }} />
+                  <div className="preview-line" style={{ width: '64%' }} />
+                  <div className="preview-line" style={{ width: '86%' }} />
+                </div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink)' }}>
+                  {previewRec.pendingFileName ?? previewRec.fileName ?? 'No file attached'}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>
+                  <span style={{ color: 'var(--muted)' }}>Person / Asset</span>
+                  <strong>{previewItem?.name ?? 'Unknown'}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>
+                  <span style={{ color: 'var(--muted)' }}>Requirement</span>
+                  <strong>{previewRec.requirementName}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>
+                  <span style={{ color: 'var(--muted)' }}>Expiration Date</span>
+                  <strong className="tabular">{formatShortDate(previewRec.expiresAt)}</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>
+                  <span style={{ color: 'var(--muted)' }}>Contact Email</span>
+                  <span>{previewItem?.email ?? '—'}</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span style={{ color: 'var(--muted)' }}>Last Reminded</span>
+                  <span>{previewRec.lastRemindedAt ?? 'Not yet sent'}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="modal-foot" style={{ justifyContent: 'space-between' }}>
+              <button
+                className="btn"
+                onClick={() => {
+                  onOpenMagicLink(previewRec.id);
+                  setPreviewRecId(null);
+                }}
+              >
+                <ExternalLink size={14} /> Open Magic Link
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={() => {
+                  onSendReminder(previewRec);
+                  setPreviewRecId(null);
+                }}
+              >
+                <Send size={14} /> Send Reminder
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Add Record Modal */}
       {showAddModal && (

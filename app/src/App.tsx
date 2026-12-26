@@ -265,6 +265,10 @@ export function App() {
           </div>
 
           <div className="topbar-actions">
+            <span className="status-chip">
+              <span className="status-chip-dot" />
+              {storefront.label} Preset
+            </span>
             <button className="btn btn-sm btn-ghost" onClick={handleResetDemo} title="Reset demo data">
               <RotateCcw size={13} /> Reset Demo
             </button>

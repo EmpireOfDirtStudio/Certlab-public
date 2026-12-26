@@ -14,15 +14,29 @@ const RULES: { key: keyof ReminderSettings; label: string; desc: string }[] = [
   { key: 'ccOwnerAt7Days', label: 'CC clinic owner at 7 days out', desc: 'Escalates overdue risk automatically to management.' },
 ];
 
+const DOT_COLOR: Record<string, string> = {
+  reminder: '#d97706',
+  upload: '#1d4ed8',
+  approval: '#0f766e',
+  export: '#102033',
+  system: '#64748b',
+};
+
 export function RemindersView({ state, onToggleReminder }: Props) {
   return (
-    <div className="grid-2">
+    <div className="grid-2 fade-in">
       <div className="card">
         <div className="card-head">
-          <h3>Automated Reminder Cadence</h3>
+          <div>
+            <h3>Automated Reminder Cadence</h3>
+            <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+              Email-first chasing with one-tap renewal links
+            </div>
+          </div>
+          <span className="badge badge-valid">Active</span>
         </div>
         <div style={{ padding: '6px 20px 14px' }}>
-          {RULES.map((r) => (
+          {RULES.map((r, i) => (
             <div
               key={r.key}
               style={{
@@ -31,7 +45,7 @@ export function RemindersView({ state, onToggleReminder }: Props) {
                 justifyContent: 'space-between',
                 gap: 14,
                 padding: '13px 0',
-                borderBottom: '1px solid #eef2f6',
+                borderBottom: i === RULES.length - 1 ? 0 : '1px solid #eef2f6',
               }}
             >
               <div>
@@ -50,21 +64,38 @@ export function RemindersView({ state, onToggleReminder }: Props) {
 
       <div className="card">
         <div className="card-head">
-          <h3>Recent Activity Log</h3>
+          <div>
+            <h3>Audit Activity Log</h3>
+            <div style={{ fontSize: 12, color: 'var(--muted)' }}>Timestamped history of alerts, uploads &amp; approvals</div>
+          </div>
           <span className="badge badge-neutral">{state.activity.length} events</span>
         </div>
-        <div style={{ padding: '8px 20px 16px' }}>
-          {state.activity.map((ev) => (
+        <div style={{ padding: '12px 20px 16px' }}>
+          {state.activity.map((ev, i) => (
             <div
               key={ev.id}
               style={{
+                display: 'flex',
+                gap: 12,
                 padding: '11px 0',
-                borderBottom: '1px solid #eef2f6',
+                borderBottom: i === state.activity.length - 1 ? 0 : '1px solid #eef2f6',
                 fontSize: 12.5,
               }}
             >
-              <div style={{ color: 'var(--ink)' }}>{ev.message}</div>
-              <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{ev.timestamp}</div>
+              <span
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  background: DOT_COLOR[ev.type] ?? '#64748b',
+                  marginTop: 5,
+                  flexShrink: 0,
+                }}
+              />
+              <div>
+                <div style={{ color: 'var(--ink)', lineHeight: 1.4 }}>{ev.message}</div>
+                <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>{ev.timestamp}</div>
+              </div>
             </div>
           ))}
         </div>
