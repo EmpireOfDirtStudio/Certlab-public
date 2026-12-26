@@ -37,6 +37,7 @@ git push bookie dev
 git pull bookie dev
 ```
 
-## Executive Deck
+## Documentation & Deck
 
-Open `docs/certguard-executive-deck.html` in Chrome or Edge for the full 10-slide widescreen deck (works offline with the bundled cover photo).
+* **Training & Quick-Start Guide:** `docs/training-guide.md` — full walkthrough of every functional screen, accessibility mode, and demo flow.
+* **Executive Deck:** Open `docs/certguard-executive-deck.html` in Chrome or Edge for the full 10-slide widescreen deck (works offline with the bundled cover photo).
