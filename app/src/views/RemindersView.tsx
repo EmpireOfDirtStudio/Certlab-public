@@ -15,11 +15,11 @@ const RULES: { key: keyof ReminderSettings; label: string; desc: string }[] = [
 ];
 
 const DOT_COLOR: Record<string, string> = {
-  reminder: '#d97706',
-  upload: '#1d4ed8',
-  approval: '#0f766e',
-  export: '#102033',
-  system: '#64748b',
+  reminder: 'var(--bar-soon)',
+  upload: 'var(--bar-pending)',
+  approval: 'var(--bar-valid)',
+  export: 'var(--ink)',
+  system: 'var(--muted)',
 };
 
 export function RemindersView({ state, onToggleReminder }: Props) {

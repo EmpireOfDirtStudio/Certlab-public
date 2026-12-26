@@ -172,17 +172,17 @@ export function DashboardView({
       {/* Compliance Health Breakdown Bar */}
       <div className="health-strip">
         <div className="health-bar-track">
-          <div className="health-seg" style={{ width: `${(counts.valid / total) * 100}%`, background: '#0f766e' }} />
-          <div className="health-seg" style={{ width: `${(counts.pending / total) * 100}%`, background: '#1d4ed8' }} />
-          <div className="health-seg" style={{ width: `${(counts.soon / total) * 100}%`, background: '#d97706' }} />
-          <div className="health-seg" style={{ width: `${(counts.expired / total) * 100}%`, background: '#dc2626' }} />
+          <div className="health-seg" style={{ width: `${(counts.valid / total) * 100}%`, background: 'var(--bar-valid)' }} />
+          <div className="health-seg" style={{ width: `${(counts.pending / total) * 100}%`, background: 'var(--bar-pending)' }} />
+          <div className="health-seg" style={{ width: `${(counts.soon / total) * 100}%`, background: 'var(--bar-soon)' }} />
+          <div className="health-seg" style={{ width: `${(counts.expired / total) * 100}%`, background: 'var(--bar-expired)' }} />
         </div>
         <div className="health-legend">
           <div className="legend-items">
-            <span className="legend-item"><span className="legend-dot" style={{ background: '#0f766e' }} />Valid ({counts.valid})</span>
-            <span className="legend-item"><span className="legend-dot" style={{ background: '#1d4ed8' }} />Pending Review ({counts.pending})</span>
-            <span className="legend-item"><span className="legend-dot" style={{ background: '#d97706' }} />Due ≤30d ({counts.soon})</span>
-            <span className="legend-item"><span className="legend-dot" style={{ background: '#dc2626' }} />Expired ({counts.expired})</span>
+            <span className="legend-item"><span className="legend-dot" style={{ background: 'var(--bar-valid)' }} />Valid ({counts.valid})</span>
+            <span className="legend-item"><span className="legend-dot" style={{ background: 'var(--bar-pending)' }} />Pending Review ({counts.pending})</span>
+            <span className="legend-item"><span className="legend-dot" style={{ background: 'var(--bar-soon)' }} />Due ≤30d ({counts.soon})</span>
+            <span className="legend-item"><span className="legend-dot" style={{ background: 'var(--bar-expired)' }} />Expired ({counts.expired})</span>
           </div>
           <span style={{ fontSize: 11, fontWeight: 500 }}>Non-patient business records only</span>
         </div>

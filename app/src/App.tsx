@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Menu, RotateCcw } from 'lucide-react';
+import { Menu, RotateCcw, Moon, Sun, Eye } from 'lucide-react';
 import type {
   ComplianceRecord,
   ItemCategory,
@@ -29,6 +29,9 @@ const TAB_TITLES: Record<NavTab, { title: string; subtitle: string }> = {
   billing: { title: 'Plan & Billing', subtitle: 'Flat size-band pricing — no per-provider surprise fees.' },
 };
 
+type ThemeMode = 'light' | 'dark';
+type ColorBlindMode = 'none' | 'rg-safe' | 'by-safe';
+
 export function App() {
   const [storefrontId, setStorefrontId] = useState<StorefrontId>('med-spa');
   const [state, setState] = useState<StorefrontState>(() => loadStorefrontState('med-spa'));
@@ -36,8 +39,33 @@ export function App() {
   const [magicRecordId, setMagicRecordId] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [theme, setTheme] = useState<ThemeMode>(() => {
+    try {
+      return localStorage.getItem('certguard_theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+  const [colorBlind, setColorBlind] = useState<ColorBlindMode>(() => {
+    try {
+      const v = localStorage.getItem('certguard_colorblind');
+      return v === 'rg-safe' || v === 'by-safe' ? v : 'none';
+    } catch {
+      return 'none';
+    }
+  });
 
   const storefront = STOREFRONTS[storefrontId];
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem('certguard_theme', theme); } catch { /* ignore */ }
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-colorblind', colorBlind);
+    try { localStorage.setItem('certguard_colorblind', colorBlind); } catch { /* ignore */ }
+  }, [colorBlind]);
 
   useEffect(() => {
     saveStorefrontState(storefrontId, state);
@@ -269,6 +297,43 @@ export function App() {
               <span className="status-chip-dot" />
               {storefront.label} Preset
             </span>
+
+            <label
+              className="btn btn-sm"
+              style={{ gap: 6, paddingLeft: 9, paddingRight: 6 }}
+              title="Color-blind safe palette"
+            >
+              <Eye size={13} />
+              <select
+                aria-label="Color-blind palette"
+                value={colorBlind}
+                onChange={(e) => setColorBlind(e.target.value as ColorBlindMode)}
+                style={{
+                  border: 0,
+                  background: 'transparent',
+                  color: 'var(--ink)',
+                  fontSize: 12,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  outline: 'none',
+                }}
+              >
+                <option value="none" style={{ color: '#0f172a', background: '#fff' }}>Standard Colors</option>
+                <option value="rg-safe" style={{ color: '#0f172a', background: '#fff' }}>Red-Green Safe</option>
+                <option value="by-safe" style={{ color: '#0f172a', background: '#fff' }}>Blue-Yellow Safe</option>
+              </select>
+            </label>
+
+            <button
+              className="btn btn-sm"
+              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </button>
+
             <button className="btn btn-sm btn-ghost" onClick={handleResetDemo} title="Reset demo data">
               <RotateCcw size={13} /> Reset Demo
             </button>

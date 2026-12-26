@@ -1,3 +1,4 @@
+import { Check, Clock, AlertTriangle, Sparkles } from 'lucide-react';
 import type { RecordStatus } from '../types';
 
 interface Props {
@@ -9,7 +10,7 @@ export function StatusBadge({ status, daysLeft }: Props) {
   if (status === 'pending') {
     return (
       <span className="badge badge-pending">
-        <span className="badge-dot" />
+        <Sparkles size={11} />
         Pending Review
       </span>
     );
@@ -18,7 +19,7 @@ export function StatusBadge({ status, daysLeft }: Props) {
     const label = typeof daysLeft === 'number' && daysLeft < 0 ? `Expired (${Math.abs(daysLeft)}d)` : 'Expired';
     return (
       <span className="badge badge-expired">
-        <span className="badge-dot" />
+        <AlertTriangle size={11} />
         {label}
       </span>
     );
@@ -27,14 +28,14 @@ export function StatusBadge({ status, daysLeft }: Props) {
     const label = typeof daysLeft === 'number' ? `${daysLeft}d left` : 'Due Soon';
     return (
       <span className="badge badge-soon">
-        <span className="badge-dot" />
+        <Clock size={11} />
         {label}
       </span>
     );
   }
   return (
     <span className="badge badge-valid">
-      <span className="badge-dot" />
+      <Check size={11} strokeWidth={2.8} />
       Valid
     </span>
   );
