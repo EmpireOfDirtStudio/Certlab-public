@@ -7,7 +7,7 @@ import {
   CreditCard,
   X,
 } from 'lucide-react';
-import type { StorefrontConfig, StorefrontId } from '../types';
+import type { PlanId, StorefrontConfig, StorefrontId } from '../types';
 import { STOREFRONT_LIST } from '../storefronts';
 
 export type NavTab = 'dashboard' | 'directory' | 'templates' | 'reminders' | 'billing';
@@ -17,6 +17,7 @@ interface Props {
   onSelectTab: (tab: NavTab) => void;
   storefront: StorefrontConfig;
   onChangeStorefront: (id: StorefrontId) => void;
+  activePlan: PlanId;
   staffCount: number;
   expiredCount: number;
   pendingCount: number;
@@ -29,6 +30,7 @@ export function Sidebar({
   onSelectTab,
   storefront,
   onChangeStorefront,
+  activePlan,
   staffCount,
   expiredCount,
   pendingCount,
@@ -40,8 +42,12 @@ export function Sidebar({
     onCloseMobile();
   };
 
-  const seatLimit = 15;
-  const pct = Math.min(100, Math.round((staffCount / seatLimit) * 100));
+  const planLabel =
+    storefront.id === 'architecture'
+      ? activePlan === 'starter' ? 'Studio Plan' : activePlan === 'multi-site' ? 'Multi-State' : 'Firm Plan'
+      : activePlan === 'starter' ? 'Starter Plan' : activePlan === 'multi-site' ? 'Multi-Site' : 'Clinic Plan';
+  const seatLimit = activePlan === 'starter' ? 5 : activePlan === 'multi-site' ? null : 15;
+  const pct = seatLimit ? Math.min(100, Math.round((staffCount / seatLimit) * 100)) : 28;
 
   return (
     <aside className={`sidebar ${mobileOpen ? 'open' : ''}`}>
@@ -127,13 +133,15 @@ export function Sidebar({
 
       <div className="sidebar-footer">
         <div style={{ display: 'flex', justifyContent: 'space-between', color: '#e2e8f0', fontWeight: 600 }}>
-          <span>Clinic Plan</span>
-          <span className="tabular">{staffCount} / {seatLimit}</span>
+          <span>{planLabel}</span>
+          <span className="tabular">{seatLimit ? `${staffCount} / ${seatLimit}` : `${staffCount} / ∞`}</span>
         </div>
         <div className="usage-bar">
           <div className="usage-fill" style={{ width: `${pct}%` }} />
         </div>
-        <div style={{ marginTop: 8, fontSize: 10.5 }}>Zero patient data · Non-HIPAA</div>
+        <div style={{ marginTop: 8, fontSize: 10.5 }}>
+          {storefront.id === 'architecture' ? 'Licenses · COAs · E&O' : 'Zero patient data · Non-HIPAA'}
+        </div>
       </div>
     </aside>
   );

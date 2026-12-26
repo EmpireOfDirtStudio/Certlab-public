@@ -12,6 +12,8 @@ import {
   Clock,
   ShieldCheck,
   Eye,
+  Copy,
+  Trash2,
 } from 'lucide-react';
 import type { ComplianceRecord, RecordStatus, StorefrontState } from '../types';
 import {
@@ -28,9 +30,12 @@ interface Props {
   state: StorefrontState;
   onSendReminder: (record: ComplianceRecord) => void;
   onOpenMagicLink: (recordId: string) => void;
+  onCopyMagicLink: (recordId: string) => void;
   onApprovePending: (recordId: string) => void;
   onRejectPending: (recordId: string) => void;
   onAddRecord: (itemId: string, requirementName: string, expiresAt: string, fileName?: string) => void;
+  onUpdateRecordDate: (recordId: string, expiresAt: string) => void;
+  onDeleteRecord: (recordId: string) => void;
   onExportHTML: () => void;
   onExportCSV: () => void;
 }
@@ -39,9 +44,12 @@ export function DashboardView({
   state,
   onSendReminder,
   onOpenMagicLink,
+  onCopyMagicLink,
   onApprovePending,
   onRejectPending,
   onAddRecord,
+  onUpdateRecordDate,
+  onDeleteRecord,
   onExportHTML,
   onExportCSV,
 }: Props) {
@@ -372,17 +380,45 @@ export function DashboardView({
                   <span style={{ color: 'var(--muted)' }}>Requirement</span>
                   <strong>{previewRec.requirementName}</strong>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>
                   <span style={{ color: 'var(--muted)' }}>Expiration Date</span>
-                  <strong className="tabular">{formatShortDate(previewRec.expiresAt)}</strong>
+                  <input
+                    className="input tabular"
+                    type="date"
+                    style={{ padding: '4px 8px', fontSize: 12.5, fontWeight: 600 }}
+                    value={previewRec.expiresAt}
+                    onChange={(e) => {
+                      if (e.target.value) onUpdateRecordDate(previewRec.id, e.target.value);
+                    }}
+                    aria-label="Edit expiration date"
+                  />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>
                   <span style={{ color: 'var(--muted)' }}>Contact Email</span>
                   <span>{previewItem?.email ?? '—'}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 10, borderBottom: '1px solid var(--border)' }}>
                   <span style={{ color: 'var(--muted)' }}>Last Reminded</span>
                   <span>{previewRec.lastRemindedAt ?? 'Not yet sent'}</span>
+                </div>
+                <div style={{ display: 'flex', gap: 8, paddingTop: 4 }}>
+                  <button
+                    className="btn btn-sm"
+                    style={{ flex: 1, justifyContent: 'center' }}
+                    onClick={() => onCopyMagicLink(previewRec.id)}
+                  >
+                    <Copy size={13} /> Copy Magic Link
+                  </button>
+                  <button
+                    className="btn btn-sm btn-danger-ghost"
+                    onClick={() => {
+                      onDeleteRecord(previewRec.id);
+                      setPreviewRecId(null);
+                    }}
+                    title="Delete record"
+                  >
+                    <Trash2 size={13} /> Delete
+                  </button>
                 </div>
               </div>
             </div>

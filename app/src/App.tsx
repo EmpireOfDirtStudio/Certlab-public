@@ -3,6 +3,7 @@ import { Menu, RotateCcw, Moon, Sun, Eye } from 'lucide-react';
 import type {
   ComplianceRecord,
   ItemCategory,
+  PlanId,
   ReminderSettings,
   StorefrontId,
   StorefrontState,
@@ -181,12 +182,58 @@ export function App() {
     notify('Compliance record added.');
   };
 
+  const handleUpdateRecordDate = (recordId: string, expiresAt: string) => {
+    setState((prev) => {
+      const rec = prev.records.find((r) => r.id === recordId);
+      return addActivity(
+        {
+          ...prev,
+          records: prev.records.map((r) => (r.id === recordId ? { ...r, expiresAt } : r)),
+        },
+        `Updated expiration date for ${rec?.requirementName ?? 'record'} to ${expiresAt}.`,
+        'system'
+      );
+    });
+    notify('Expiration date updated.');
+  };
+
+  const handleDeleteRecord = (recordId: string) => {
+    setState((prev) => {
+      const rec = prev.records.find((r) => r.id === recordId);
+      return addActivity(
+        { ...prev, records: prev.records.filter((r) => r.id !== recordId) },
+        `Deleted record: ${rec?.requirementName ?? 'record'}.`,
+        'system'
+      );
+    });
+    notify('Record deleted.');
+  };
+
+  const handleCopyMagicLink = (recordId: string) => {
+    const url = `${window.location.origin}/?upload=${encodeURIComponent(recordId)}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).catch(() => {});
+    }
+    notify('Magic upload link copied to clipboard.');
+  };
+
   const handleAddItem = (item: Omit<TrackedItem, 'id'>) => {
     const newItem: TrackedItem = { ...item, id: 'it-' + Date.now() };
     setState((prev) =>
       addActivity({ ...prev, items: [newItem, ...prev.items] }, `Added ${item.name} to directory.`, 'system')
     );
     notify(`${item.name} added to directory.`);
+  };
+
+  const handleUpdateItem = (updated: TrackedItem) => {
+    setState((prev) =>
+      addActivity(
+        { ...prev, items: prev.items.map((i) => (i.id === updated.id ? updated : i)) },
+        `Updated directory entry: ${updated.name}.`,
+        'system'
+      )
+    );
+    notify(`${updated.name} updated.`);
   };
 
   const handleDeleteItem = (itemId: string) => {
@@ -213,11 +260,56 @@ export function App() {
     notify(`Added "${name}" to checklist.`);
   };
 
+  const handleDeleteTemplate = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      templates: prev.templates.filter((t) => t.id !== id),
+    }));
+    notify('Requirement removed from checklist.');
+  };
+
   const handleToggleReminder = (key: keyof ReminderSettings) => {
     setState((prev) => ({
       ...prev,
       reminders: { ...prev.reminders, [key]: !prev.reminders[key] },
     }));
+  };
+
+  const handleRunBatchReminders = () => {
+    const due = state.records.filter((r) => {
+      const s = getRecordStatus(r);
+      return s === 'expired' || s === 'soon';
+    });
+    if (due.length === 0) return;
+    setState((prev) =>
+      addActivity(
+        {
+          ...prev,
+          records: prev.records.map((r) =>
+            due.some((d) => d.id === r.id) ? { ...r, lastRemindedAt: 'Just now' } : r
+          ),
+        },
+        `Batch reminder run queued ${due.length} alert${due.length === 1 ? '' : 's'} for due/expired records.`,
+        'reminder'
+      )
+    );
+    notify(`Sent ${due.length} reminder${due.length === 1 ? '' : 's'}.`);
+  };
+
+  const handleClearActivity = () => {
+    setState((prev) => ({ ...prev, activity: [] }));
+    notify('Activity log cleared.');
+  };
+
+  const handleSelectPlan = (plan: PlanId) => {
+    setState((prev) =>
+      addActivity({ ...prev, activePlan: plan }, `Switched subscription plan to ${plan}.`, 'system')
+    );
+    notify(`Switched to ${plan} plan.`);
+  };
+
+  const handleChangeCycle = (cycle: 'monthly' | 'annual') => {
+    setState((prev) => ({ ...prev, billingCycle: cycle }));
   };
 
   const handleExportHTML = () => {
@@ -267,6 +359,7 @@ export function App() {
         onSelectTab={setActiveTab}
         storefront={storefront}
         onChangeStorefront={handleChangeStorefront}
+        activePlan={state.activePlan ?? 'clinic'}
         staffCount={staffCount}
         expiredCount={expiredCount}
         pendingCount={pendingCount}
@@ -346,9 +439,12 @@ export function App() {
               state={state}
               onSendReminder={handleSendReminder}
               onOpenMagicLink={(id) => setMagicRecordId(id)}
+              onCopyMagicLink={handleCopyMagicLink}
               onApprovePending={handleApprovePending}
               onRejectPending={handleRejectPending}
               onAddRecord={handleAddRecord}
+              onUpdateRecordDate={handleUpdateRecordDate}
+              onDeleteRecord={handleDeleteRecord}
               onExportHTML={handleExportHTML}
               onExportCSV={handleExportCSV}
             />
@@ -358,6 +454,7 @@ export function App() {
               storefront={storefront}
               state={state}
               onAddItem={handleAddItem}
+              onUpdateItem={handleUpdateItem}
               onDeleteItem={handleDeleteItem}
             />
           )}
@@ -367,12 +464,25 @@ export function App() {
               state={state}
               onToggleTemplate={handleToggleTemplate}
               onAddTemplate={handleAddTemplate}
+              onDeleteTemplate={handleDeleteTemplate}
             />
           )}
           {activeTab === 'reminders' && (
-            <RemindersView state={state} onToggleReminder={handleToggleReminder} />
+            <RemindersView
+              state={state}
+              onToggleReminder={handleToggleReminder}
+              onRunBatchReminders={handleRunBatchReminders}
+              onClearActivity={handleClearActivity}
+            />
           )}
-          {activeTab === 'billing' && <BillingView state={state} />}
+          {activeTab === 'billing' && (
+            <BillingView
+              storefront={storefront}
+              state={state}
+              onSelectPlan={handleSelectPlan}
+              onChangeCycle={handleChangeCycle}
+            />
+          )}
         </main>
       </div>
 

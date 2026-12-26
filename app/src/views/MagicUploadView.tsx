@@ -25,6 +25,12 @@ export function MagicUploadView({ orgName, record, item, onSubmitRenewal, onBack
     setDetectedDate(offsetDaysISO(365));
   };
 
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const dropped = e.dataTransfer.files?.[0];
+    if (dropped) handleFile(dropped);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!fileName || !detectedDate || !confirmed) return;
@@ -72,7 +78,12 @@ export function MagicUploadView({ orgName, record, item, onSubmitRenewal, onBack
                 </p>
               </div>
 
-              <div className="dropzone" onClick={() => fileRef.current?.click()}>
+              <div
+                className="dropzone"
+                onClick={() => fileRef.current?.click()}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={handleDrop}
+              >
                 <Upload size={22} color="#2155cd" style={{ margin: '0 auto 8px' }} />
                 {fileName ? (
                   <div>

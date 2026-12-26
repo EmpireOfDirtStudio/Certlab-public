@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import type { ItemCategory, StorefrontConfig, StorefrontState } from '../types';
 
 interface Props {
@@ -7,9 +7,10 @@ interface Props {
   state: StorefrontState;
   onToggleTemplate: (id: string) => void;
   onAddTemplate: (name: string, category: ItemCategory, renewalCycle: string) => void;
+  onDeleteTemplate: (id: string) => void;
 }
 
-export function TemplatesView({ storefront, state, onToggleTemplate, onAddTemplate }: Props) {
+export function TemplatesView({ storefront, state, onToggleTemplate, onAddTemplate, onDeleteTemplate }: Props) {
   const [name, setName] = useState('');
   const [category, setCategory] = useState<ItemCategory>('person');
   const [cycle, setCycle] = useState('Annual');
@@ -22,13 +23,13 @@ export function TemplatesView({ storefront, state, onToggleTemplate, onAddTempla
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+    <div className="fade-in" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div className="card">
         <div className="card-head">
           <div>
             <h3>{storefront.label} Starter Checklist</h3>
             <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-              Toggle requirements on/off—same shared engine, tailored to this vertical.
+              Toggle requirements on/off or remove items—same shared engine, tailored to this vertical.
             </div>
           </div>
           <span className="badge badge-pending">
@@ -43,6 +44,7 @@ export function TemplatesView({ storefront, state, onToggleTemplate, onAddTempla
                 <th>Applies To</th>
                 <th>Typical Cycle</th>
                 <th style={{ textAlign: 'right' }}>Enabled</th>
+                <th style={{ textAlign: 'right' }}>Remove</th>
               </tr>
             </thead>
             <tbody>
@@ -61,6 +63,16 @@ export function TemplatesView({ storefront, state, onToggleTemplate, onAddTempla
                       aria-label={`Toggle ${t.name}`}
                       onClick={() => onToggleTemplate(t.id)}
                     />
+                  </td>
+                  <td style={{ textAlign: 'right' }}>
+                    <button
+                      className="btn btn-sm btn-danger-ghost"
+                      onClick={() => onDeleteTemplate(t.id)}
+                      title={`Remove ${t.name}`}
+                      aria-label={`Remove ${t.name}`}
+                    >
+                      <Trash2 size={14} />
+                    </button>
                   </td>
                 </tr>
               ))}

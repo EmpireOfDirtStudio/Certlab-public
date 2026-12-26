@@ -41,6 +41,8 @@ export interface ActivityEvent {
   type: 'reminder' | 'upload' | 'approval' | 'export' | 'system';
 }
 
+export type PlanId = 'starter' | 'clinic' | 'multi-site';
+
 export interface ReminderSettings {
   days30: boolean;
   days14: boolean;
@@ -53,6 +55,8 @@ export interface ReminderSettings {
 export interface StorefrontState {
   orgName: string;
   location: string;
+  activePlan?: PlanId;
+  billingCycle?: 'monthly' | 'annual';
   items: TrackedItem[];
   templates: RequirementTemplate[];
   records: ComplianceRecord[];
