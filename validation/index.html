@@ -237,6 +237,7 @@
       </div>
       <div class="tabs">
         <button class="tab-btn active" data-tab="tracker" onclick="switchTab('tracker')">Call Tracker</button>
+        <button class="tab-btn" data-tab="scripts" onclick="switchTab('scripts')">Scripts &amp; Index</button>
         <button class="tab-btn" data-tab="guide" onclick="switchTab('guide')">Training Guide</button>
         <button class="tab-btn" data-tab="ui" onclick="switchTab('ui')">UI Tutorial</button>
         <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">Quiz Lab</button>
@@ -301,6 +302,23 @@
           </thead>
           <tbody id="tableBody"></tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- TAB 1B: SCRIPTS & INDEX -->
+    <section id="view-scripts" class="view">
+      <div class="narrow">
+        <div class="section-head">
+          <div>
+            <h2>Call Scripts &amp; Quick Index</h2>
+            <div class="subtitle">Short, natural, non-desperate scripts + a plain-English map of how to use the Call Tracker and every tab.</div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn-primary" onclick="switchTab('tracker')">Open Call Tracker →</button>
+          </div>
+        </div>
+
+        <div id="scriptsIndexBody"></div>
       </div>
     </section>
 
@@ -575,8 +593,102 @@
       document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + tab));
       localStorage.setItem(TAB_KEY, tab);
       if (tab === "tracker") renderTracker();
+      if (tab === "scripts") renderScriptsIndex();
       if (tab === "guide") renderStateGuide();
       if (tab === "ui") renderUITutorial();
+    }
+
+    function copyText(txt, label) {
+      navigator.clipboard.writeText(txt).then(() => toast(label || "Copied!")).catch(() => toast("Select text and press Ctrl+C"));
+    }
+
+    function renderScriptsIndex() {
+      const box = document.getElementById("scriptsIndexBody");
+      if (!box) return;
+      const st = STATES_DB.find(x => x.abbr === (localStorage.getItem(STATE_KEY) || "OH")) || STATES_DB.find(x => x.abbr === "OH") || STATES_DB[0];
+      const opener = `Hey [Name], this is [Your Name]—I'm local and NOT calling to sell you anything. I'm building a simple renewal tracker for independent clinics to catch expiring licenses, 1099 COIs, and ${st.agreement} dates—zero patient data, no HIPAA/BAA. Do you have 60 seconds for 2 quick research questions?`;
+      const voicemail = `Hey, this is [Your Name]—not a sales pitch. I'm doing quick local research on how clinics track expiring licenses and ${st.agreement} renewals. If you're open to a 60-second chat, shoot me a call back at [Your Number]. Appreciate it!`;
+      const followup = `Hey [Name], thanks again for the quick chat earlier. Here's the clickable prototype I mentioned (just demo data, zero login): https://empireofdirtstudio.github.io/Certlab-public/ — no pressure at all, just let me know if anything looks useful or off.`;
+      const objSheet = `Totally makes sense—most clinics start there. Quick question though: what happens when a 1099's COI or license is about to expire? Do you have to chase them down manually?`;
+      const objBusy = `No worries at all—I caught you in the middle of the day. Want me to try back [Tomorrow/Thursday] afternoon, or is email better?`;
+      const objHipaa = `Zero patient charts, zero PHI, no EHR integration, and no BAA needed—strictly staff credentials, insurance COIs, and clinic/device permits.`;
+      const exitLine = `Awesome—appreciate your time, I won't keep you. If you ever want a 30-second look at what I build from this feedback, just let me know. Have a good one!`;
+
+      const block = (title, tag, text, note) => `
+        <div class="card" style="padding:14px 16px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+            <div>
+              <span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);">${esc(tag)}</span>
+              <div style="font-size:0.95rem;font-weight:700;margin-top:1px;">${esc(title)}</div>
+            </div>
+            <button type="button" onclick='copyText(${JSON.stringify(text)}, "Script copied!")'>Copy</button>
+          </div>
+          <div style="font-size:0.86rem;line-height:1.5;color:#e2e8f0;background:rgba(15,23,42,0.55);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">${esc(text)}</div>
+          ${note ? `<div class="hint" style="margin-top:6px;">${esc(note)}</div>` : ""}
+        </div>`;
+
+      box.innerHTML = `
+        <div class="card" style="padding:16px;margin-bottom:14px;">
+          <h3 style="margin:0 0 10px;font-size:1rem;">Quick Index — Everything in This Hub</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
+            <div style="background:rgba(15,23,42,0.45);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+              <strong>1. Call Tracker</strong>
+              <div class="clinic-sub" style="margin-top:3px;">Dial, log status, pain score (1–5), method, notes, and export/import CSV.</div>
+              <button type="button" style="margin-top:8px;" onclick="switchTab('tracker')">Go →</button>
+            </div>
+            <div style="background:rgba(15,23,42,0.45);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+              <strong>2. Training Guide</strong>
+              <div class="clinic-sub" style="margin-top:3px;">Look up your target state/region's laws, boards, Rx &amp; laser rules before calling.</div>
+              <button type="button" style="margin-top:8px;" onclick="switchTab('guide')">Go →</button>
+            </div>
+            <div style="background:rgba(15,23,42,0.45);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+              <strong>3. UI Tutorial</strong>
+              <div class="clinic-sub" style="margin-top:3px;">9-step checkable walkthrough of the live CertGuard prototype.</div>
+              <button type="button" style="margin-top:8px;" onclick="switchTab('ui')">Go →</button>
+            </div>
+            <div style="background:rgba(15,23,42,0.45);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+              <strong>4. Quiz Lab</strong>
+              <div class="clinic-sub" style="margin-top:3px;">Dynamic 10-question Startup Quiz tailored to any of 50 US states + regions.</div>
+              <button type="button" style="margin-top:8px;" onclick="switchTab('quiz')">Go →</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            <a href="../" target="_blank" rel="noopener"><button type="button" class="btn-primary">Open Live App ↗</button></a>
+            <a href="../deck/" target="_blank" rel="noopener"><button type="button">Open 10-Slide Deck ↗</button></a>
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px;margin-bottom:14px;">
+          <h3 style="margin:0 0 8px;font-size:1rem;">How to Use the Call Tracker (30-Second Guide)</h3>
+          <ul style="margin:0;padding-left:18px;font-size:0.84rem;line-height:1.65;color:#cbd5e1;">
+            <li><strong>Step 1 — Pick a lead:</strong> Start with <code>Cat 2 (8-16)</code> multi-provider clinics first—they usually feel the most chasing pain.</li>
+            <li><strong>Step 2 — Call &amp; click Edit / Log:</strong> Immediately update <strong>Call Status</strong> (<code>No Answer</code>, <code>Voicemail</code>, <code>Gatekeeper</code>, <code>Spoke - Too Busy</code>, <code>Completed</code>, or <code>Not Interested</code>).</li>
+            <li><strong>Step 3 — Record the signals:</strong> Fill in <strong>Current Tracking Method</strong>, approx <strong>Docs Tracked</strong>, <strong>Past Slip/Scramble</strong> (Y/N), and <strong>Pain Score (1–5)</strong>.</li>
+            <li><strong>Step 4 — Score honestly:</strong> <code>1–2</code> = fine / low urgency · <code>3</code> = real friction · <code>4</code> = near-miss or strong pain · <code>5</code> = urgent / willing to pay now.</li>
+            <li><strong>Step 5 — Back up your work:</strong> Data auto-saves in your browser, so hit <strong>Export CSV</strong> at the end of each calling block to save or share.</li>
+          </ul>
+        </div>
+
+        <h3 style="margin:18px 0 10px;font-size:1.05rem;">Ready-to-Use Scripts (Currently tuned for ${esc(st.name)} · ${esc(st.abbr)})</h3>
+        ${block("15-Second Opener", "Start of Call", opener, "Change the target state inside Training Guide or Quiz Lab and this opener updates automatically.")}
+        <div class="card" style="padding:14px 16px;margin-bottom:10px;">
+          <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);">Discovery · Pick 2–4</div>
+          <div style="font-size:0.95rem;font-weight:700;margin:2px 0 8px;">Core Validation Questions</div>
+          <ol style="margin:0;padding-left:18px;font-size:0.86rem;line-height:1.65;color:#e2e8f0;">
+            <li>"How are you keeping track of expiring licenses, COIs, and clinic permits right now—spreadsheet, folder, binder, or software?"</li>
+            <li>"When a 1099 or provider's renewal is coming up, who has to chase them down—and how annoying is it?"</li>
+            <li>"Have you ever had a close call—like an expired COI, cert, or agreement holding up a renewal or inspection?"</li>
+            <li>"Roughly how many people, devices, or separate expiration dates are you juggling?"</li>
+            <li>"If something automatically reminded them with a no-password phone upload link and kept a 1-click audit folder ready, would that be worth a flat monthly fee—or not really a priority?"</li>
+          </ol>
+        </div>
+        ${block('Objection: "We just use a spreadsheet / binder"', "Objection Handling", objSheet, "Validate first, then ask one sharp question—never argue.")}
+        ${block('Objection: "I\'m busy right now"', "Objection Handling", objBusy, "Respect their time and move on cleanly.")}
+        ${block('Objection: "What about HIPAA / patient data?"', "Trust Builder", objHipaa, "Say this word-for-word—it removes 90% of hesitation.")}
+        ${block("15-Second Voicemail", "No Answer", voicemail, "")}
+        ${block("Low-Pressure Follow-Up Text / Email", "After Call", followup, "Only send if they actually asked or said sure.")}
+        ${block("Clean Exit Line", "End of Call", exitLine, "No begging, no pushing—leaves the door wide open.")}
+      `;
     }
 
     // Interactive UI Training / Tutorial
@@ -1248,11 +1360,12 @@
     // Boot
     initStateSelector();
     renderStateGuide();
+    renderScriptsIndex();
     renderUITutorial();
     initQuizSelector();
     renderQuiz();
     const savedTab = localStorage.getItem(TAB_KEY);
-    switchTab(["tracker","guide","ui","quiz"].includes(savedTab) ? savedTab : "tracker");
+    switchTab(["tracker","scripts","guide","ui","quiz"].includes(savedTab) ? savedTab : "tracker");
   </script>
 </body>
 </html>
