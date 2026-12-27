@@ -238,6 +238,7 @@
       <div class="tabs">
         <button class="tab-btn active" data-tab="tracker" onclick="switchTab('tracker')">Call Tracker</button>
         <button class="tab-btn" data-tab="guide" onclick="switchTab('guide')">Training Guide</button>
+        <button class="tab-btn" data-tab="ui" onclick="switchTab('ui')">UI Tutorial</button>
         <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">Quiz Lab</button>
       </div>
     </div>
@@ -326,7 +327,33 @@
       </div>
     </section>
 
-    <!-- TAB 3: QUIZ LAB -->
+    <!-- TAB 3: UI TUTORIAL -->
+    <section id="view-ui" class="view">
+      <div class="narrow">
+        <div class="section-head">
+          <div>
+            <h2>CertGuard App — UI Training &amp; Tutorial</h2>
+            <div class="subtitle">Step-by-step interactive walkthrough of every screen in the live prototype. Check off each step as you try it.</div>
+          </div>
+          <div class="actions">
+            <a href="../" target="_blank" rel="noopener"><button type="button" class="btn-primary">Open Live App ↗</button></a>
+            <button type="button" onclick="resetUITutorial()">Reset Progress</button>
+          </div>
+        </div>
+        <div class="card" style="padding:14px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <strong id="uiProgText">0 / 9 steps completed</strong>
+            <div class="clinic-sub">Saved automatically in your browser.</div>
+          </div>
+          <div style="flex:1;min-width:180px;max-width:320px;height:8px;background:#0b1120;border:1px solid var(--border);border-radius:999px;overflow:hidden;">
+            <div id="uiProgBar" style="height:100%;width:0%;background:var(--accent);transition:width 0.25s;"></div>
+          </div>
+        </div>
+        <div id="uiStepsList" style="display:grid;gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: QUIZ LAB -->
     <section id="view-quiz" class="view">
       <div class="narrow">
         <div class="section-head">
@@ -340,6 +367,10 @@
           <div class="field">
             <label>Your Name / Initials</label>
             <input id="studentName" placeholder="e.g. Alex" oninput="saveQuizDraft()" />
+          </div>
+          <div class="field">
+            <label>State / Region</label>
+            <select id="quizStateSelect" onchange="switchQuizState()"></select>
           </div>
           <div class="field">
             <label>Quiz Level</label>
@@ -545,6 +576,57 @@
       localStorage.setItem(TAB_KEY, tab);
       if (tab === "tracker") renderTracker();
       if (tab === "guide") renderStateGuide();
+      if (tab === "ui") renderUITutorial();
+    }
+
+    // Interactive UI Training / Tutorial
+    const UI_TUT_KEY = "certguard_ui_tutorial_done_v1";
+    const UI_STEPS = [
+      { id: "u1", badge: "Step 1 · Navigation", title: "Switch Storefront Presets", body: "In the top-left of the sidebar, open the Storefront Preset dropdown. Flip between Med Spas, Architecture / A&E, Dental / Vet / Chiro, and Salons / Tattoo to see the labels, checklists, and sample data adapt instantly on one shared engine." },
+      { id: "u2", badge: "Step 2 · Accessibility", title: "Test Dark Mode & Color-Blind Safe Palettes", body: "Use the top-right bar to toggle Light / Dark mode and try Standard Colors, Red-Green Safe (Deuteranopia / Protanopia), or Blue-Yellow Safe (Tritanopia). Notice every status badge pairs color with a unique icon (✓, ◷, ▲, ✦)." },
+      { id: "u3", badge: "Step 3 · Overview", title: "Read the Audit Readiness Ring & Health Bar", body: "The top KPI cards summarize Audit Score %, Expired, Due ≤ 30 Days, and Valid / Pending Review counts. Directly below sits a proportional stacked breakdown bar showing clinic health at a glance." },
+      { id: "u4", badge: "Step 4 · Overview", title: "Filter, Search & Add a Compliance Record", body: "Use the search box or status pills (All / Pending / Expired / Due ≤30d / Valid) to zero in on urgent renewals. Click + Add Record to log a new license, COI, or permit using preset autocomplete." },
+      { id: "u5", badge: "Step 5 · Drawer", title: "Open the Document Preview Drawer", body: "Click any filename (or the eye icon) on a row to open the slide-over drawer. From there you can edit the expiration date inline, Copy Magic Link to clipboard, delete the record, or fire a reminder." },
+      { id: "u6", badge: "Step 6 · Core Feature", title: "Run the No-Login Magic Upload Link Flow", body: "Click Magic Link on any row. Drag-and-drop or upload any file/photo, review the AI-detected expiration date (simulated in V1), confirm accuracy, and hit Submit. Back on the dashboard, click Approve or Reject in the Pending Review queue." },
+      { id: "u7", badge: "Step 7 · Exports", title: "Export a 1-Click Audit Packet & CSV", body: "Click CSV for a spreadsheet ledger, or Export Audit Packet for a formatted, timestamped HTML binder ready for Print → Save as PDF during a state board, insurer, or RFP request." },
+      { id: "u8", badge: "Step 8 · Setup", title: "Manage Directory, Preset Checklists & Batch Reminders", body: "In Directory, search/filter and Add/Edit/Delete staff, 1099s/sub-consultants, or devices. In Preset Checklists, toggle/add/remove requirements. In Reminders & Log, toggle cadence rules and click Run Due Check to batch-remind every due record." },
+      { id: "u9", badge: "Step 9 · Pricing", title: "Test Size-Band Plan Switching & Reset Demo", body: "Open Plan & Billing to toggle Monthly / Annual (2 months free) and click Switch Plan. Watch the sidebar seat-limit bar update live (5 Starter / 15 Clinic / ∞ Multi-Site). Use Reset Demo in the top bar anytime to restore clean sample data." }
+    ];
+
+    function getUIDone() {
+      try { return JSON.parse(localStorage.getItem(UI_TUT_KEY) || "[]"); } catch { return []; }
+    }
+    function toggleUIStep(id) {
+      const done = new Set(getUIDone());
+      if (done.has(id)) done.delete(id); else done.add(id);
+      localStorage.setItem(UI_TUT_KEY, JSON.stringify([...done]));
+      renderUITutorial();
+    }
+    function resetUITutorial() {
+      localStorage.removeItem(UI_TUT_KEY);
+      renderUITutorial();
+      toast("UI tutorial progress reset");
+    }
+    function renderUITutorial() {
+      const box = document.getElementById("uiStepsList");
+      if (!box) return;
+      const done = new Set(getUIDone());
+      const pct = Math.round((done.size / UI_STEPS.length) * 100);
+      document.getElementById("uiProgText").textContent = `${done.size} / ${UI_STEPS.length} steps completed (${pct}%)`;
+      document.getElementById("uiProgBar").style.width = `${pct}%`;
+      box.innerHTML = UI_STEPS.map(s => {
+        const checked = done.has(s.id);
+        return `<div class="card" style="padding:14px 16px;border-color:${checked ? "rgba(34,197,94,0.45)" : "var(--border)"};">
+          <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer;">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleUIStep('${s.id}')" style="margin-top:4px;accent-color:var(--green);transform:scale(1.15);" />
+            <div>
+              <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:${checked ? "var(--green)" : "var(--accent)"};">${esc(s.badge)}${checked ? " · Done" : ""}</div>
+              <div style="font-size:0.96rem;font-weight:700;margin:2px 0 4px;${checked ? "text-decoration:line-through;opacity:0.75;" : ""}">${esc(s.title)}</div>
+              <div style="font-size:0.84rem;color:var(--muted);line-height:1.45;">${esc(s.body)}</div>
+            </div>
+          </label>
+        </div>`;
+      }).join("");
     }
 
     // 50-State Dynamic Training Guide
@@ -893,17 +975,188 @@
       r.readAsText(file); ev.target.value = "";
     }
 
-    // Quiz Lab logic
+    // Quiz Lab logic (Dynamic Startup Quiz for ALL 50 US states + regions)
+    let quizStateAbbr = localStorage.getItem(STATE_KEY) || "OH";
     let currentQuiz = QUIZ_BANK[0];
     let lastPayload = null;
 
-    function initQuizSelector() {
-      const sel = document.getElementById("quizLevelSelect");
-      sel.innerHTML = QUIZ_BANK.map(q => `<option value="${q.id}">${esc(q.title)}</option>`).join("");
+    function buildRegionalStartupQuiz(abbr) {
+      const s = STATES_DB.find(x => x.abbr === abbr) || STATES_DB.find(x => x.abbr === "OH") || STATES_DB[0];
+      const otherTerms = STATES_DB
+        .filter(x => x.abbr !== s.abbr && x.agreement !== s.agreement)
+        .map(x => x.agreement);
+      const uniqueOthers = [...new Set(otherTerms)];
+      const distractor1 = uniqueOthers[s.name.length % uniqueOthers.length] || "Standardized Procedures Protocol";
+      const distractor2 = uniqueOthers[(s.name.length + 7) % uniqueOthers.length] || "Independent Practice Charter";
+      const tierLabel = s.npTier === "fpa"
+        ? "Full Practice Authority (FPA)"
+        : s.npTier === "reduced"
+          ? "Reduced Practice (collaborative agreement required)"
+          : "Restricted Practice (physician supervision / delegation required)";
+      const wrongTiers = [
+        "Full Practice Authority (FPA)",
+        "Reduced Practice (collaborative agreement required)",
+        "Restricted Practice (physician supervision / delegation required)",
+        "No state oversight for APRNs/NPs"
+      ].filter(t => t !== tierLabel).slice(0, 3);
+      const otherBoards = STATES_DB
+        .filter(x => x.abbr !== s.abbr && x.boards !== s.boards)
+        .map(x => x.boards);
+      const boardD1 = otherBoards[s.name.length % otherBoards.length] || "Federal Clinic Licensing Board";
+      const boardD2 = otherBoards[(s.name.length + 11) % otherBoards.length] || "Department of General Commerce Only";
+      const agreementOpts = [
+        s.agreement,
+        distractor1,
+        distractor2,
+        "HIPAA Business Associate Agreement (BAA)"
+      ];
+      const boardOpts = [
+        s.boards,
+        boardD1,
+        boardD2,
+        "None — aesthetic clinics are self-regulated"
+      ];
+      const tierOpts = [tierLabel, ...wrongTiers];
+
+      const makeShuffled = (correctText, wrongs, seed) => {
+        const arr = [correctText, ...wrongs];
+        const shift = seed % arr.length;
+        const rotated = arr.slice(shift).concat(arr.slice(0, shift));
+        return { options: rotated, correct: rotated.indexOf(correctText) };
+      };
+      const seed = s.name.length + s.abbr.charCodeAt(0) + s.abbr.charCodeAt(1);
+      const q1 = makeShuffled(s.agreement, [distractor1, distractor2, "HIPAA Business Associate Agreement (BAA)"], seed + 1);
+      const q2 = makeShuffled(tierLabel, wrongTiers, seed + 2);
+      const q3 = makeShuffled(s.boards, [boardD1, boardD2, "None — aesthetic clinics are self-regulated"], seed + 3);
+      const q4 = makeShuffled(s.rxNote, [
+        "Any employee may stock and dispense prescription injectables with no clinic permit.",
+        "Federal retail business licenses replace all state/national pharmacy rules.",
+        "Prescription stock never requires renewal tracking or oversight."
+      ], seed + 4);
+      const q5 = makeShuffled(s.laserNote, [
+        "No training, delegation, or registration applies to medical lasers.",
+        "Only equipment manufacturers track clinic laser compliance.",
+        "Cosmetic lasers are regulated strictly as consumer hair dryers."
+      ], seed + 5);
+      const q6 = makeShuffled(
+        '"Zero patient charts, zero PHI, no EHR integration, no BAA needed—strictly staff credentials, insurance COIs, and clinic/device permits."',
+        [
+          '"We store all of your patient medical records right alongside your staff licenses."',
+          '"We replace your booking system and EHR."',
+          '"Don\'t worry about HIPAA, we\'re just starting out."'
+        ],
+        seed + 6
+      );
+
+      return {
+        id: "startup_" + s.abbr.toLowerCase(),
+        title: `Startup Quiz — ${s.name} (${s.abbr})`,
+        questions: [
+          {
+            id: "sq1", type: "mc", tag: `${s.name} Terminology`,
+            text: `In ${s.name}, which agreement/oversight term should you recognize when speaking with a clinic owner or NP?`,
+            options: q1.options,
+            correct: q1.correct
+          },
+          {
+            id: "sq2", type: "mc", tag: `${s.name} Practice Tier`,
+            text: `How is NP / APRN practice authority classified for ${s.name} in our Training Guide?`,
+            options: q2.options,
+            correct: q2.correct
+          },
+          {
+            id: "sq3", type: "mc", tag: `${s.name} Regulatory Boards`,
+            text: `Which oversight bodies govern licensing and compliance in ${s.name}?`,
+            options: q3.options,
+            correct: q3.correct
+          },
+          {
+            id: "sq4", type: "mc", tag: `${s.name} Rx / Injectables`,
+            text: `Which statement best matches ${s.name}'s note on prescription injectables (Botox / fillers / GLP-1s)?`,
+            options: q4.options,
+            correct: q4.correct
+          },
+          {
+            id: "sq5", type: "mc", tag: `${s.name} Laser / Devices`,
+            text: `Which statement best reflects ${s.name}'s rule on cosmetic medical lasers/devices?`,
+            options: q5.options,
+            correct: q5.correct
+          },
+          {
+            id: "sq6", type: "mc", tag: "Insider Trust (HIPAA)",
+            text: "Which phrase builds the most instant trust about HIPAA when talking to a clinic owner?",
+            options: q6.options,
+            correct: q6.correct
+          },
+          {
+            id: "sq7", type: "open", tag: `${s.name} Roleplay — Opener`,
+            text: `Write your exact 15-second opener for calling an independent clinic in ${s.name} (${s.abbr}). Keep it natural, non-salesy, and peer-to-peer.`,
+            hint: `Reference ${s.name}-specific rules (${s.agreement}), mention zero patient data/BAA, and ask for a quick 60 seconds.`
+          },
+          {
+            id: "sq8", type: "open", tag: "Roleplay — Objection",
+            text: 'The manager says: "We just track all of that in a Google Sheet and a binder." How do you reply in 1–2 sentences without pushing?',
+            hint: "Validate their setup, then ask one sharp question about chasing expiring renewals or 1099s."
+          },
+          {
+            id: "sq9", type: "open", tag: `${s.name} Discovery`,
+            text: `You have 60 seconds left with a multi-provider clinic in ${s.name}. Which 2 questions uncover real payable pain?`,
+            hint: `Think about ${s.agreement}, chasing 1099 COIs, past audit scrambles, and upcoming renewals.`
+          },
+          {
+            id: "sq10", type: "open", tag: "Self-Check",
+            text: `What ${s.name}-specific rule or call moment still makes you hesitate?`,
+            hint: "Be honest—this tells us what to drill next."
+          }
+        ]
+      };
     }
+
+    function getQuizListForState() {
+      const startup = buildRegionalStartupQuiz(quizStateAbbr);
+      return [startup, ...QUIZ_BANK];
+    }
+
+    function initQuizStateSelector() {
+      const sel = document.getElementById("quizStateSelect");
+      if (!sel) return;
+      const us = STATES_DB.filter(s => s.abbr !== "AU" && s.abbr !== "NZ");
+      const intl = STATES_DB.filter(s => s.abbr === "AU" || s.abbr === "NZ");
+      sel.innerHTML =
+        `<optgroup label="United States (50 States)">` +
+        us.map(s => `<option value="${s.abbr}">${s.name} (${s.abbr})</option>`).join("") +
+        `</optgroup><optgroup label="International Regions">` +
+        intl.map(s => `<option value="${s.abbr}">${s.name} (${s.abbr})</option>`).join("") +
+        `</optgroup>`;
+      sel.value = quizStateAbbr;
+    }
+
+    function initQuizSelector() {
+      initQuizStateSelector();
+      const list = getQuizListForState();
+      const sel = document.getElementById("quizLevelSelect");
+      sel.innerHTML = list.map(q => `<option value="${q.id}">${esc(q.title)}</option>`).join("");
+      currentQuiz = list[0];
+    }
+
+    function switchQuizState() {
+      const sel = document.getElementById("quizStateSelect");
+      quizStateAbbr = sel ? sel.value : "OH";
+      localStorage.setItem(STATE_KEY, quizStateAbbr);
+      const list = getQuizListForState();
+      const lvlSel = document.getElementById("quizLevelSelect");
+      lvlSel.innerHTML = list.map(q => `<option value="${q.id}">${esc(q.title)}</option>`).join("");
+      currentQuiz = list[0];
+      document.getElementById("resultBox").classList.remove("open");
+      lastPayload = null;
+      renderQuiz();
+      toast(`Loaded ${currentQuiz.title}`);
+    }
+
     function switchQuizLevel() {
       const id = document.getElementById("quizLevelSelect").value;
-      currentQuiz = QUIZ_BANK.find(q => q.id === id) || QUIZ_BANK[0];
+      const list = getQuizListForState();
+      currentQuiz = list.find(q => q.id === id) || list[0];
       document.getElementById("resultBox").classList.remove("open");
       lastPayload = null;
       renderQuiz();
@@ -995,10 +1248,11 @@
     // Boot
     initStateSelector();
     renderStateGuide();
+    renderUITutorial();
     initQuizSelector();
     renderQuiz();
     const savedTab = localStorage.getItem(TAB_KEY);
-    switchTab(["tracker","guide","quiz"].includes(savedTab) ? savedTab : "tracker");
+    switchTab(["tracker","guide","ui","quiz"].includes(savedTab) ? savedTab : "tracker");
   </script>
 </body>
 </html>
