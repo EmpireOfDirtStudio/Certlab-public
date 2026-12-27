@@ -2042,7 +2042,7 @@
         if (showToast) toast("Synced to cloud!");
       } catch (err) {
         console.warn("Cloud push error:", err);
-        if (showToast) toast("Sync failed — check connection");
+        if (showToast) toast("Sync error: " + (err?.message || "check connection"));
       }
     }
 
