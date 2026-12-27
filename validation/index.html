@@ -551,12 +551,14 @@
 
         <form class="card" onsubmit="postTeamMessage(event)" style="display:grid;gap:10px;margin-bottom:14px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select id="teamTag" style="min-width:140px;">
+            <select id="teamTag" style="min-width:155px;">
               <option value="Call Note">Call Note</option>
               <option value="Objection">Objection</option>
-              <option value="Bug / Idea">Bug / Idea</option>
+              <option value="DNC / Opt-Out">DNC / Opt-Out</option>
+              <option value="Lead Insight">Lead Insight</option>
+              <option value="Bug / Fix">Bug / Fix</option>
+              <option value="SOP / Rule">SOP / Rule</option>
               <option value="Win">Win</option>
-              <option value="General">General</option>
             </select>
             <span class="clinic-sub" id="teamPostingAs">Sign in to post with your display name (personal email stays hidden).</span>
           </div>
@@ -569,12 +571,14 @@
         <div class="toolbar">
           <input type="search" id="teamSearch" placeholder="Search team log..." oninput="renderTeamFeed()" />
           <select id="teamFilter" onchange="renderTeamFeed()">
-            <option value="ALL">All Tags</option>
+            <option value="ALL">All Categories</option>
             <option value="Call Note">Call Note</option>
             <option value="Objection">Objection</option>
-            <option value="Bug / Idea">Bug / Idea</option>
+            <option value="DNC / Opt-Out">DNC / Opt-Out</option>
+            <option value="Lead Insight">Lead Insight</option>
+            <option value="Bug / Fix">Bug / Fix</option>
+            <option value="SOP / Rule">SOP / Rule</option>
             <option value="Win">Win</option>
-            <option value="General">General</option>
           </select>
         </div>
 
