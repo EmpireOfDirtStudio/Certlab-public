@@ -1068,9 +1068,18 @@
           ? `Posting as: ${profileData.name || currentUser.email.split("@")[0]} (email hidden)`
           : "Sign in (top bar) to view & post to the shared team log.";
       }
+      const badge = document.getElementById("teamLiveBadge");
       if (!sb || !currentUser) {
+        if (badge) {
+          badge.textContent = "Sign in to view";
+          badge.className = "badge st-not-called";
+        }
         renderTeamFeed();
         return;
+      }
+      if (badge && !teamRealtimeChannel) {
+        badge.textContent = "Connecting...";
+        badge.className = "badge st-not-called";
       }
       try {
         const { data, error } = await sb
@@ -2253,6 +2262,9 @@
       updateAuthUI();
       if (user && (changed || isBoot)) {
         await pullCloudState();
+        if (document.getElementById("view-team")?.classList.contains("active")) {
+          await loadTeamFeed(false);
+        }
       }
     }
 
