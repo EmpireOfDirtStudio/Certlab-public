@@ -495,13 +495,21 @@
           <button type="button" id="authTabSignUp" class="tab-btn" onclick="setAuthMode('signup')" style="flex:1;">Create Account</button>
         </div>
         <form onsubmit="submitAuthForm(event)" style="display:grid;gap:10px;">
+          <div id="signupTipBox" style="display:none;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.3);border-radius:8px;padding:10px 12px;font-size:0.79rem;color:#e0f2fe;line-height:1.45;">
+            <strong style="color:var(--accent);">Recommended:</strong> Create or use a <strong>dedicated, non-personal email</strong> (e.g., <code>yourname.outreach@gmail.com</code> or a separate work address) to keep project data and verification emails separate from your personal inbox.
+            <div style="margin-top:6px;color:var(--muted);font-size:0.74rem;">1. Create account → 2. Click verification link in email → 3. Sign in &amp; sync across devices</div>
+          </div>
           <div class="field">
             <label>Email</label>
-            <input id="authEmail" type="email" required placeholder="you@example.com" autocomplete="email" />
+            <input id="authEmail" type="email" required placeholder="you.outreach@example.com" autocomplete="email" />
           </div>
           <div class="field">
             <label>Password</label>
             <input id="authPassword" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="current-password" />
+          </div>
+          <div class="field" id="authConfirmWrap" style="display:none;">
+            <label>Confirm Password</label>
+            <input id="authPasswordConfirm" type="password" minlength="6" placeholder="Re-enter password" autocomplete="new-password" />
           </div>
           <div id="authErrorMsg" style="display:none;color:var(--red);font-size:0.8rem;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);border-radius:8px;padding:8px 10px;"></div>
           <div id="authInfoMsg" style="display:none;color:var(--green);font-size:0.8rem;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);border-radius:8px;padding:8px 10px;"></div>
@@ -1562,9 +1570,13 @@
     }
     function setAuthMode(mode) {
       authMode = mode;
-      document.getElementById("authTabSignIn").classList.toggle("active", mode === "signin");
-      document.getElementById("authTabSignUp").classList.toggle("active", mode === "signup");
-      document.getElementById("authSubmitBtn").textContent = mode === "signin" ? "Sign In" : "Create Free Account";
+      const isUp = mode === "signup";
+      document.getElementById("authTabSignIn").classList.toggle("active", !isUp);
+      document.getElementById("authTabSignUp").classList.toggle("active", isUp);
+      document.getElementById("signupTipBox").style.display = isUp ? "block" : "none";
+      document.getElementById("authConfirmWrap").style.display = isUp ? "flex" : "none";
+      document.getElementById("authPasswordConfirm").required = isUp;
+      document.getElementById("authSubmitBtn").textContent = isUp ? "Create Free Account & Send Verify Email" : "Sign In";
       document.getElementById("authErrorMsg").style.display = "none";
       document.getElementById("authInfoMsg").style.display = "none";
     }
@@ -1574,11 +1586,17 @@
       if (!sb) return toast("Cloud service unavailable offline.");
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
+      const passwordConfirm = document.getElementById("authPasswordConfirm").value;
       const errBox = document.getElementById("authErrorMsg");
       const infoBox = document.getElementById("authInfoMsg");
       const btn = document.getElementById("authSubmitBtn");
       errBox.style.display = "none";
       infoBox.style.display = "none";
+      if (authMode === "signup" && password !== passwordConfirm) {
+        errBox.textContent = "Passwords do not match. Please re-enter them.";
+        errBox.style.display = "block";
+        return;
+      }
       btn.disabled = true;
       btn.textContent = authMode === "signin" ? "Signing in..." : "Creating account...";
       try {
@@ -1586,7 +1604,7 @@
           const { data, error } = await sb.auth.signUp({ email, password });
           if (error) throw error;
           if (!data.session) {
-            infoBox.textContent = "Account created! Check your email to confirm, then sign in.";
+            infoBox.textContent = "Verification email sent! Open your inbox (check Spam/Promotions too), click the verify link, then come back and sign in.";
             infoBox.style.display = "block";
           } else {
             toast("Account created & synced!");
@@ -1603,7 +1621,7 @@
         errBox.style.display = "block";
       } finally {
         btn.disabled = false;
-        btn.textContent = authMode === "signin" ? "Sign In" : "Create Free Account";
+        btn.textContent = authMode === "signin" ? "Sign In" : "Create Free Account & Send Verify Email";
       }
     }
 
