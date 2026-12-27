@@ -7,30 +7,110 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #263449;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --green: #34d399;
+      --bg: #f4f6f9;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --border: #e4e9f0;
+      --border-strong: #cdd5e0;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff4ff;
+      --accent-fg: #ffffff;
+      --green: #0f766e;
+      --green-soft: #e6f4f1;
+      --yellow: #b45309;
+      --yellow-soft: #fef3e2;
+      --red: #b91c1c;
+      --red-soft: #fdecec;
+      --purple: #5b4b8a;
+      --purple-soft: #f0edf7;
+      --code-bg: #f1f5f9;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.05);
+      --radius: 11px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b111b;
+      --panel: #121b29;
+      --panel-2: #172234;
+      --border: #223047;
+      --border-strong: #32445f;
+      --text: #e8eef6;
+      --text-2: #cbd5e1;
+      --muted: #91a3bc;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-fg: #ffffff;
+      --green: #2dd4bf;
+      --green-soft: rgba(45, 212, 191, 0.14);
       --yellow: #fbbf24;
+      --yellow-soft: rgba(251, 191, 36, 0.14);
       --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
       --purple: #a78bfa;
-      --radius: 10px;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+      --code-bg: #0f1724;
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+    [data-colorblind="rg-safe"] {
+      --green: #0072b2;
+      --green-soft: #e6f2fa;
+      --yellow: #b87700;
+      --yellow-soft: #fff5db;
+      --red: #c2410c;
+      --red-soft: #ffede5;
+      --accent: #5b4b8a;
+      --accent-soft: #f0edf7;
+    }
+    [data-theme="dark"][data-colorblind="rg-safe"] {
+      --green: #56b4e9;
+      --green-soft: rgba(86, 180, 233, 0.16);
+      --yellow: #f0c040;
+      --yellow-soft: rgba(240, 192, 64, 0.16);
+      --red: #f28444;
+      --red-soft: rgba(242, 132, 68, 0.16);
+      --accent: #a78bfa;
+      --accent-soft: rgba(167, 139, 250, 0.16);
+    }
+    [data-colorblind="by-safe"] {
+      --green: #0f766e;
+      --green-soft: #e6f4f1;
+      --yellow: #9d174d;
+      --yellow-soft: #fce7f3;
+      --red: #991b1b;
+      --red-soft: #fee2e2;
+      --accent: #0369a1;
+      --accent-soft: #e0f2fe;
+    }
+    [data-theme="dark"][data-colorblind="by-safe"] {
+      --green: #2dd4bf;
+      --green-soft: rgba(45, 212, 191, 0.16);
+      --yellow: #f472b6;
+      --yellow-soft: rgba(244, 114, 182, 0.16);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.16);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding: 18px 20px 60px;
+      font-size: 13.5px;
+      padding: 20px 24px 64px;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 1400px; margin: 0 auto; }
-    .narrow { max-width: 900px; margin: 0 auto; }
+    .container { max-width: 1360px; margin: 0 auto; }
+    .narrow { max-width: 920px; margin: 0 auto; }
 
     /* Top App Shell */
     .topbar {
@@ -39,91 +119,107 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-mark {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #fff; display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.3);
+      flex-shrink: 0;
+    }
     .ver {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       color: var(--accent);
-      background: rgba(56,189,248,0.12);
-      border: 1px solid rgba(56,189,248,0.3);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
       padding: 2px 8px;
       border-radius: 999px;
+      letter-spacing: 0.02em;
     }
     .state-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 12px;
-      background: var(--panel-2);
-      border: 1px solid var(--accent);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
       border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 12px 16px;
       margin-bottom: 14px;
+      box-shadow: var(--shadow-xs);
     }
-    .state-bar label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); font-weight: 800; }
-    .state-bar select { min-width: 220px; font-weight: 700; border-color: var(--accent); }
+    .state-bar label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+    .state-bar select { min-width: 220px; font-weight: 600; border-color: var(--border-strong); }
     .state-meta { font-size: 0.8rem; color: var(--muted); flex: 1; }
     .state-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
-    .fpa { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
-    .reduced { background: rgba(251,191,36,0.15); color: var(--yellow); border: 1px solid rgba(251,191,36,0.3); }
-    .restricted { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
-    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fpa { background: var(--green-soft); color: var(--green); }
+    .reduced { background: var(--yellow-soft); color: var(--yellow); }
+    .restricted { background: var(--red-soft); color: var(--red); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 4px; background: var(--panel-2); padding: 4px; border-radius: 9px; border: 1px solid var(--border); }
     .tab-btn {
-      background: var(--panel);
+      background: transparent;
       color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      font-weight: 700;
+      border: 1px solid transparent;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
+      transition: 0.14s;
     }
-    .tab-btn:hover { color: var(--text); border-color: var(--muted); }
-    .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: var(--panel); color: var(--accent); border-color: var(--border); box-shadow: var(--shadow-xs); }
 
     .view { display: none; }
-    .view.active { display: block; }
+    .view.active { display: block; animation: fadeInLab 0.18s ease-out; }
+    @keyframes fadeInLab { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
     /* Shared Buttons / Inputs */
     button, .btn {
       background: var(--panel);
       color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
+      border: 1px solid var(--border-strong);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.15s;
+      box-shadow: var(--shadow-xs);
+      transition: 0.14s;
     }
-    button:hover { background: var(--panel-2); border-color: var(--muted); }
-    .btn-primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    button:hover { background: var(--panel-2); }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
     .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-    .btn-green { background: var(--green); color: #052e16; border-color: var(--green); }
+    .btn-green { background: var(--green); color: #ffffff; border-color: var(--green); }
     .btn-danger { color: var(--red); }
-    .btn-danger:hover { border-color: var(--red); background: rgba(248,113,113,0.1); }
+    .btn-danger:hover { border-color: var(--red); background: var(--red-soft); }
     input, select, textarea {
-      background: var(--bg);
+      background: var(--panel-2);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
       padding: 8px 10px;
       font-size: 0.84rem;
       font-family: inherit;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); background: var(--panel); box-shadow: 0 0 0 3px var(--accent-soft); }
 
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
     }
     .section-head {
       display: flex;
@@ -190,13 +286,13 @@
     .guide-card { margin-bottom: 14px; }
     .guide-card h3 { color: var(--accent); font-size: 1.05rem; margin-bottom: 8px; }
     .guide-card h4 { font-size: 0.9rem; margin: 12px 0 6px; color: var(--text); }
-    .guide-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.89rem; color: #e2e8f0; }
+    .guide-card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 0.89rem; color: var(--text-2); }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 8px; }
     .mini { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 0.86rem; }
     .mini strong { color: var(--green); display: block; margin-bottom: 3px; }
     .quote { background: var(--bg); border-left: 3px solid var(--accent); padding: 11px 14px; border-radius: 0 8px 8px 0; margin: 10px 0; font-style: italic; font-size: 0.9rem; }
     .pill { display: inline-block; padding: 1px 7px; font-size: 0.68rem; border-radius: 999px; font-weight: 700; background: rgba(56,189,248,0.15); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
-    .warn { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.3); border-radius: 8px; padding: 11px; margin-top: 10px; font-size: 0.85rem; color: #fef3c7; }
+    .warn { background: var(--yellow-soft); border: 1px solid var(--yellow); border-radius: 8px; padding: 11px; margin-top: 10px; font-size: 0.85rem; color: var(--text); }
 
     /* Quiz */
     .meta-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -286,11 +382,20 @@
     <!-- Persistent Hub Header -->
     <div class="topbar">
       <div class="brand">
-        <h1>CertGuard Lab</h1>
-        <span class="ver">v1.3 · Cloud Sync</span>
+        <span class="brand-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <h1>CertLab</h1>
+        <span class="ver">Validation Hub · v2.0</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button id="authStatusBtn" type="button" onclick="openAuthModal()" style="border-color:rgba(56,189,248,0.45);color:var(--accent);font-size:0.78rem;padding:6px 11px;">Sign In / Sync</button>
+        <select id="labCbSelect" aria-label="Color-blind palette" onchange="setLabColorBlind(this.value)" style="padding:6px 9px;font-size:0.76rem;font-weight:600;min-height:34px;">
+          <option value="none">Standard Colors</option>
+          <option value="rg-safe">Red-Green Safe</option>
+          <option value="by-safe">Blue-Yellow Safe</option>
+        </select>
+        <button id="labThemeBtn" type="button" onclick="toggleLabTheme()" style="font-size:0.76rem;padding:6px 10px;min-height:34px;">Dark</button>
+        <button id="authStatusBtn" type="button" onclick="openAuthModal()" style="border-color:var(--accent);color:var(--accent);font-size:0.76rem;padding:6px 11px;min-height:34px;">Sign In / Sync</button>
       </div>
       <div class="tabs">
         <button class="tab-btn active" data-tab="tracker" onclick="switchTab('tracker')">Call Tracker</button>
@@ -532,7 +637,7 @@
 
         <div class="result-box" id="resultBox">
           <div class="score-pill" id="scorePill"></div>
-          <div style="font-size:0.86rem;color:#e2e8f0;">Copy the report below (or download JSON) and paste it back in chat—I’ll grade it and push the next level into this same file.</div>
+          <div style="font-size:0.86rem;color:var(--text-2);">Copy the report below (or download JSON) and paste it back in chat—I’ll grade it and push the next level into this same file.</div>
           <pre id="exportPreview"></pre>
         </div>
       </div>
@@ -553,7 +658,7 @@
           <button type="button" id="authTabSignUp" class="tab-btn" onclick="setAuthMode('signup')" style="flex:1;">Create Account</button>
         </div>
         <form onsubmit="submitAuthForm(event)" style="display:grid;gap:10px;">
-          <div id="signupTipBox" style="display:none;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.3);border-radius:8px;padding:10px 12px;font-size:0.79rem;color:#e0f2fe;line-height:1.45;">
+          <div id="signupTipBox" style="display:none;background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:0.79rem;color:var(--text);line-height:1.45;">
             <strong style="color:var(--accent);">Recommended:</strong> Create or use a <strong>dedicated, non-personal email</strong> (e.g., <code>yourname.outreach@gmail.com</code> or a separate work address) to keep project data and verification emails separate from your personal inbox.
             <div style="margin-top:6px;color:var(--muted);font-size:0.74rem;">1. Create account → 2. Click verification link in email → 3. Sign in &amp; sync across devices</div>
           </div>
@@ -594,7 +699,7 @@
         </div>
 
         <!-- Two-Factor Auth (TOTP) Section -->
-        <div style="background:rgba(15,23,42,0.55);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+        <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
             <strong style="font-size:0.84rem;">Two-Factor Auth (2FA)</strong>
             <span id="mfaStatusBadge" class="badge st-not-called">Off</span>
@@ -608,7 +713,7 @@
             <div style="background:#fff;padding:8px;border-radius:8px;display:inline-block;margin-bottom:8px;">
               <img id="mfaQrImg" alt="2FA QR Code" style="width:150px;height:150px;display:block;" />
             </div>
-            <div class="clinic-sub" style="margin-bottom:8px;word-break:break-all;">Or enter key: <code id="mfaSecretText" style="color:#e2e8f0;"></code></div>
+            <div class="clinic-sub" style="margin-bottom:8px;word-break:break-all;">Or enter key: <code id="mfaSecretText" style="color:var(--text);background:var(--code-bg);padding:2px 6px;border-radius:4px;"></code></div>
             <form onsubmit="verifyMfaEnroll(event)" style="display:grid;gap:8px;">
               <input id="mfaEnrollCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="Enter 6-digit code" autocomplete="one-time-code" style="text-align:center;font-weight:700;letter-spacing:0.2em;" />
               <div id="mfaEnrollErr" style="display:none;color:var(--red);font-size:0.78rem;"></div>
@@ -920,7 +1025,7 @@
             </div>
             <button type="button" onclick='copyText(${JSON.stringify(text)}, "Script copied!")'>Copy</button>
           </div>
-          <div style="font-size:0.86rem;line-height:1.5;color:#e2e8f0;background:rgba(15,23,42,0.55);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">${esc(text)}</div>
+          <div style="font-size:0.86rem;line-height:1.5;color:var(--text);background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">${esc(text)}</div>
           ${note ? `<div class="hint" style="margin-top:6px;">${esc(note)}</div>` : ""}
         </div>`;
 
@@ -928,22 +1033,22 @@
         <div class="card" style="padding:16px;margin-bottom:14px;">
           <h3 style="margin:0 0 10px;font-size:1rem;">Quick Index — Everything in This Hub</h3>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
-            <div style="background:rgba(15,23,42,0.45);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+            <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
               <strong>1. Call Tracker</strong>
               <div class="clinic-sub" style="margin-top:3px;">Dial, log status, pain score (1–5), method, notes, and export/import CSV.</div>
               <button type="button" style="margin-top:8px;" onclick="switchTab('tracker')">Go →</button>
             </div>
-            <div style="background:rgba(15,23,42,0.45);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+            <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
               <strong>2. Training Guide</strong>
               <div class="clinic-sub" style="margin-top:3px;">Look up your target state/region's laws, boards, Rx &amp; laser rules before calling.</div>
               <button type="button" style="margin-top:8px;" onclick="switchTab('guide')">Go →</button>
             </div>
-            <div style="background:rgba(15,23,42,0.45);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+            <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
               <strong>3. UI Tutorial</strong>
               <div class="clinic-sub" style="margin-top:3px;">9-step checkable walkthrough of the live CertGuard prototype.</div>
               <button type="button" style="margin-top:8px;" onclick="switchTab('ui')">Go →</button>
             </div>
-            <div style="background:rgba(15,23,42,0.45);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
+            <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;">
               <strong>4. Quiz Lab</strong>
               <div class="clinic-sub" style="margin-top:3px;">Dynamic 10-question Startup Quiz tailored to any of 50 US states + regions.</div>
               <button type="button" style="margin-top:8px;" onclick="switchTab('quiz')">Go →</button>
@@ -960,7 +1065,7 @@
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;font-size:0.84rem;line-height:1.55;">
             <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.3);border-radius:8px;padding:12px;">
               <strong style="color:var(--green);">✓ Best Targets (Call First)</strong>
-              <ul style="margin:6px 0 0;padding-left:18px;color:#e2e8f0;">
+              <ul style="margin:6px 0 0;padding-left:18px;color:var(--text-2);">
                 <li><strong>Cat 2 (8–16 staff):</strong> Multi-provider independent med spas with injectables, lasers, or GLP-1 programs.</li>
                 <li><strong>Cat 1 (1–5 staff):</strong> Owner-operated boutiques (fast decisions, often handle everything themselves).</li>
                 <li><strong>Ask for:</strong> Practice Manager, Clinic Director, or Owner (not front desk—unless they handle compliance).</li>
@@ -969,7 +1074,7 @@
             </div>
             <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.3);border-radius:8px;padding:12px;">
               <strong style="color:#f87171;">✕ Skip for Now</strong>
-              <ul style="margin:6px 0 0;padding-left:18px;color:#e2e8f0;">
+              <ul style="margin:6px 0 0;padding-left:18px;color:var(--text-2);">
                 <li>National franchises or corporate chains (already locked into HQ software).</li>
                 <li>Hospital-owned cosmetic departments (slow enterprise buying).</li>
                 <li>Solo facial-only spas with no medical devices, injectables, or 1099s.</li>
@@ -984,7 +1089,7 @@
 
         <div class="card" style="padding:16px;margin-bottom:14px;">
           <h3 style="margin:0 0 8px;font-size:1rem;">How to Use the Call Tracker (30-Second Guide)</h3>
-          <ul style="margin:0;padding-left:18px;font-size:0.84rem;line-height:1.65;color:#cbd5e1;">
+          <ul style="margin:0;padding-left:18px;font-size:0.84rem;line-height:1.65;color:var(--text-2);">
             <li><strong>Step 1 — Pick a lead:</strong> Start with <code>Cat 2 (8-16)</code> multi-provider clinics first—they usually feel the most chasing pain.</li>
             <li><strong>Step 2 — Call &amp; click Edit / Log:</strong> Immediately update <strong>Call Status</strong> (<code>No Answer</code>, <code>Voicemail</code>, <code>Gatekeeper</code>, <code>Spoke - Too Busy</code>, <code>Completed</code>, or <code>Not Interested</code>).</li>
             <li><strong>Step 3 — Record the signals:</strong> Fill in <strong>Current Tracking Method</strong>, approx <strong>Docs Tracked</strong>, <strong>Past Slip/Scramble</strong> (Y/N), and <strong>Pain Score (1–5)</strong>.</li>
@@ -998,7 +1103,7 @@
         <div class="card" style="padding:14px 16px;margin-bottom:10px;">
           <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);">Discovery · Pick 2–4</div>
           <div style="font-size:0.95rem;font-weight:700;margin:2px 0 8px;">Core Validation Questions</div>
-          <ol style="margin:0;padding-left:18px;font-size:0.86rem;line-height:1.65;color:#e2e8f0;">
+          <ol style="margin:0;padding-left:18px;font-size:0.86rem;line-height:1.65;color:var(--text-2);">
             <li>"How are you keeping track of expiring licenses, COIs, and clinic permits right now—spreadsheet, folder, binder, or software?"</li>
             <li>"When a 1099 or provider's renewal is coming up, who has to chase them down—and how annoying is it?"</li>
             <li>"Have you ever had a close call—like an expired COI, cert, or agreement holding up a renewal or inspection?"</li>
@@ -1198,7 +1303,7 @@
 
         <div class="card guide-card">
           <h3>5. How to Assess Pain & Read the Business (For Early Reps)</h3>
-          <p style="font-size:0.88rem;color:#cbd5e1;margin-bottom:10px;">Your job is <strong>not</strong> to convince them it’s a problem. Your job is to find out if the problem is already costing them <strong>Time, Money, or Risk</strong>—and log it honestly.</p>
+          <p style="font-size:0.88rem;color:var(--text-2);margin-bottom:10px;">Your job is <strong>not</strong> to convince them it’s a problem. Your job is to find out if the problem is already costing them <strong>Time, Money, or Risk</strong>—and log it honestly.</p>
           <div class="table-wrap" style="border:none;">
             <table>
               <thead><tr><th>Score</th><th>What They Sound Like</th><th>What It Means for Business</th></tr></thead>
@@ -1313,7 +1418,7 @@
       if (!filtered.length) {
         tbody.innerHTML = leads.length === 0
           ? `<tr><td colspan="11" class="empty" style="padding:32px;">
-              <div style="font-size:0.95rem;color:#e2e8f0;font-weight:600;margin-bottom:6px;">Your personal Call Tracker is blank &amp; ready</div>
+              <div style="font-size:0.95rem;color:var(--text);font-weight:600;margin-bottom:6px;">Your personal Call Tracker is blank &amp; ready</div>
               <div style="font-size:0.82rem;margin-bottom:14px;">Add your own businesses below—your list auto-saves privately in this browser every time you visit.<br/>Use <strong>Export CSV</strong> / <strong>Import CSV</strong> to back up or move between devices.</div>
               <button type="button" class="btn-primary" onclick="openModal()" style="margin-right:6px;">+ Add Your First Lead</button>
               <button type="button" onclick="loadSample()">Load Cincy Sample</button>
@@ -2046,7 +2151,31 @@
       }
     }
 
+    // Corporate Theme & Color-Blind Modes (matches main CertGuard app)
+    const LAB_THEME_KEY = "certguard_theme";
+    const LAB_CB_KEY = "certguard_colorblind";
+    function applyLabAppearance() {
+      const theme = localStorage.getItem(LAB_THEME_KEY) === "dark" ? "dark" : "light";
+      const cb = localStorage.getItem(LAB_CB_KEY) || "none";
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.setAttribute("data-colorblind", cb);
+      const tBtn = document.getElementById("labThemeBtn");
+      if (tBtn) tBtn.textContent = theme === "dark" ? "Light" : "Dark";
+      const cbSel = document.getElementById("labCbSelect");
+      if (cbSel) cbSel.value = cb;
+    }
+    function toggleLabTheme() {
+      const cur = localStorage.getItem(LAB_THEME_KEY) === "dark" ? "dark" : "light";
+      localStorage.setItem(LAB_THEME_KEY, cur === "dark" ? "light" : "dark");
+      applyLabAppearance();
+    }
+    function setLabColorBlind(val) {
+      localStorage.setItem(LAB_CB_KEY, val);
+      applyLabAppearance();
+    }
+
     // Boot
+    applyLabAppearance();
     initStateSelector();
     renderStateGuide();
     renderScriptsIndex();
