@@ -540,8 +540,11 @@
       <div class="narrow">
         <div class="section-head">
           <div>
-            <h2>Shared Team Log</h2>
-            <div class="subtitle">One shared channel for quick call notes, objections, bugs, and wins—work-only (no socializing, shitposting, P2P DMs, or personal info).</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2>Shared Team Log</h2>
+              <span id="teamLiveBadge" class="badge st-not-called" style="font-size:0.68rem;">Connecting...</span>
+            </div>
+            <div class="subtitle">One live shared room for call notes, objections, bugs, and wins—work-only (no socializing, shitposting, P2P DMs, or personal info).</div>
           </div>
           <div class="actions">
             <button type="button" onclick="loadTeamFeed(true)">Refresh</button>
@@ -971,8 +974,38 @@
       if (tab === "profile") renderProfileForm();
     }
 
-    // Shared Team Log (Single moderated channel — no P2P DMs, no personal emails exposed)
+    // Shared Team Log (Single moderated live room — no P2P DMs, no personal emails exposed)
     let teamMessages = [];
+    let teamRealtimeChannel = null;
+
+    function subscribeTeamRealtime() {
+      if (!sb || !currentUser || teamRealtimeChannel) return;
+      const badge = document.getElementById("teamLiveBadge");
+      teamRealtimeChannel = sb
+        .channel("team_feed_live")
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "team_feed" }, (payload) => {
+          const row = payload?.new;
+          if (!row || teamMessages.some(m => m.id === row.id)) return;
+          teamMessages.unshift(row);
+          renderTeamFeed();
+        })
+        .on("postgres_changes", { event: "DELETE", schema: "public", table: "team_feed" }, (payload) => {
+          const id = payload?.old?.id;
+          if (!id) return;
+          teamMessages = teamMessages.filter(m => m.id !== id);
+          renderTeamFeed();
+        })
+        .subscribe((status) => {
+          if (!badge) return;
+          if (status === "SUBSCRIBED") {
+            badge.textContent = "● Live";
+            badge.className = "badge st-completed";
+          } else {
+            badge.textContent = "Manual Refresh";
+            badge.className = "badge st-not-called";
+          }
+        });
+    }
     const TEAM_TAG_META = {
       "Call Note": {
         desc: "Quick factual summary of what happened on a call (no personal info or full scripts).",
@@ -1048,6 +1081,7 @@
         if (error) throw error;
         teamMessages = Array.isArray(data) ? data : [];
         renderTeamFeed();
+        subscribeTeamRealtime();
         if (showMsg) toast("Team log refreshed");
       } catch (err) {
         console.warn("Team log load error:", err);
@@ -2314,6 +2348,10 @@
 
     async function signOutSupabase() {
       if (!sb) return;
+      if (teamRealtimeChannel) {
+        sb.removeChannel(teamRealtimeChannel).catch(() => {});
+        teamRealtimeChannel = null;
+      }
       await sb.auth.signOut();
       currentUser = null;
       updateAuthUI();
