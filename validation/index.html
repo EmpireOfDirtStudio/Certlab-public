@@ -398,12 +398,12 @@
         <button id="authStatusBtn" type="button" onclick="openAuthModal()" style="border-color:var(--accent);color:var(--accent);font-size:0.76rem;padding:6px 11px;min-height:34px;">Sign In / Sync</button>
       </div>
       <div class="tabs">
-        <button class="tab-btn active" data-tab="tracker" onclick="switchTab('tracker')">Call Tracker</button>
-        <button class="tab-btn" data-tab="scripts" onclick="switchTab('scripts')">Scripts &amp; Index</button>
+        <button class="tab-btn active" data-tab="scripts" onclick="switchTab('scripts')">Scripts &amp; Index</button>
         <button class="tab-btn" data-tab="guide" onclick="switchTab('guide')">Training Guide</button>
         <button class="tab-btn" data-tab="ui" onclick="switchTab('ui')">UI Tutorial</button>
         <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">Quiz Lab</button>
-        <button class="tab-btn" data-tab="team" onclick="switchTab('team')">Team Log</button>
+        <button class="tab-btn" data-tab="tracker" onclick="switchTab('tracker')">Call Tracker</button>
+        <button class="tab-btn" data-tab="team" onclick="switchTab('team')">Team Log <span id="teamUnreadBadge" style="display:none;background:var(--red);color:#fff;font-size:0.65rem;font-weight:800;padding:1px 6px;border-radius:99px;margin-left:4px;">0</span></button>
         <button class="tab-btn" data-tab="profile" onclick="switchTab('profile')">Profile</button>
       </div>
     </div>
@@ -416,12 +416,23 @@
           <div class="subtitle">Auto-saves locally · Compare Cat 1 vs Cat 2 · Export/Import CSV anytime</div>
         </div>
         <div class="actions">
+          <button type="button" onclick="openScriptDrawer()">Call Script</button>
           <button class="btn-primary" onclick="openModal()">+ Add Lead</button>
           <button onclick="exportCSV()">Export CSV</button>
           <button onclick="document.getElementById('csvInput').click()">Import CSV</button>
           <input id="csvInput" type="file" accept=".csv" style="display:none" onchange="importCSV(event)" />
           <button onclick="loadSample()">Load Cincy Sample</button>
           <button class="btn-danger" onclick="clearAll()">Clear All</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:0.86rem;">Calling Progress Goal</strong>
+          <div class="clinic-sub" id="goalText">0 / 5 leads contacted — aim for honest notes, not perfect scores.</div>
+        </div>
+        <div style="flex:1;min-width:160px;max-width:300px;height:8px;background:var(--panel-2);border:1px solid var(--border);border-radius:99px;overflow:hidden;">
+          <div id="goalBar" style="height:100%;width:0%;background:var(--green);transition:width 0.25s;"></div>
         </div>
       </div>
 
@@ -711,6 +722,20 @@
     </section>
   </div>
 
+  <!-- Quick Call Script Drawer (accessible right from Call Tracker) -->
+  <div class="modal-bg" id="scriptDrawerBg" onclick="if(event.target===this) closeScriptDrawer()">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <h2 style="font-size:1.05rem;">Live Call Script Cheat Sheet</h2>
+          <div class="clinic-sub" id="scriptDrawerState">No selling · Pure research · Protect private info</div>
+        </div>
+        <button type="button" onclick="closeScriptDrawer()">Close</button>
+      </div>
+      <div id="scriptDrawerBody" style="display:grid;gap:10px;font-size:0.85rem;line-height:1.5;"></div>
+    </div>
+  </div>
+
   <!-- Auth / Cloud Sync Modal -->
   <div class="modal-bg" id="authModalBg" onclick="if(event.target===this) closeAuthModal()">
     <div class="modal" style="max-width:440px;">
@@ -976,8 +1001,58 @@
       if (tab === "scripts") renderScriptsIndex();
       if (tab === "guide") renderStateGuide();
       if (tab === "ui") renderUITutorial();
-      if (tab === "team") loadTeamFeed(false);
+      if (tab === "team") {
+        clearTeamUnread();
+        loadTeamFeed(false);
+      }
       if (tab === "profile") renderProfileForm();
+    }
+
+    let teamUnreadCount = 0;
+    function updateTeamUnreadBadge() {
+      const b = document.getElementById("teamUnreadBadge");
+      if (!b) return;
+      if (teamUnreadCount > 0) {
+        b.textContent = teamUnreadCount;
+        b.style.display = "inline-block";
+      } else {
+        b.style.display = "none";
+      }
+    }
+    function clearTeamUnread() {
+      teamUnreadCount = 0;
+      updateTeamUnreadBadge();
+    }
+
+    function openScriptDrawer() {
+      const st = STATES_DB.find(x => x.abbr === (localStorage.getItem(STATE_KEY) || "OH")) || STATES_DB.find(x => x.abbr === "OH") || STATES_DB[0];
+      const el = document.getElementById("scriptDrawerState");
+      if (el) el.textContent = `Tuned for ${st.name} (${st.abbr}) · No selling · Protect private info`;
+      document.getElementById("scriptDrawerBody").innerHTML = `
+        <div class="card" style="padding:11px 13px;background:var(--panel-2);">
+          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--accent);margin-bottom:3px;">15-Second Opener</div>
+          <div>"Hey [Name], this is [Your Name]—I'm local and NOT calling to sell you anything. I'm doing quick research on how clinics track expiring licenses, 1099 COIs, and <strong>${esc(st.agreement)}</strong> dates—zero patient data, no HIPAA/BAA. Got 60 seconds?"</div>
+        </div>
+        <div class="card" style="padding:11px 13px;background:var(--panel-2);">
+          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--accent);margin-bottom:3px;">Core Discovery Questions</div>
+          <ol style="margin:4px 0 0;padding-left:18px;color:var(--text-2);">
+            <li>How are you tracking expiring licenses, COIs &amp; permits right now?</li>
+            <li>Who chases 1099/staff renewals when something is about to expire?</li>
+            <li>Ever had a close call or audit scramble?</li>
+            <li>Roughly how many people/devices/dates are you juggling?</li>
+          </ol>
+        </div>
+        <div class="card" style="padding:11px 13px;background:var(--panel-2);">
+          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--yellow);margin-bottom:3px;">Quick Replies</div>
+          <div style="color:var(--text-2);"><strong>Spreadsheet/Binder:</strong> "Totally makes sense—what happens when a 1099's COI is about to expire? Do you chase them manually?"</div>
+          <div style="color:var(--text-2);margin-top:6px;"><strong>HIPAA:</strong> "Zero patient charts, zero PHI, no EHR integration, no BAA needed."</div>
+          <div style="color:var(--text-2);margin-top:6px;"><strong>DNC / Not Interested:</strong> "No problem at all—I'll remove you right now. Appreciate your time!"</div>
+        </div>
+      `;
+      document.getElementById("scriptDrawerBg").classList.add("open");
+    }
+    function closeScriptDrawer() {
+      document.getElementById("scriptDrawerBg").classList.remove("open");
     }
 
     // Shared Team Log (Single moderated live room — no P2P DMs, no personal emails exposed)
@@ -994,6 +1069,12 @@
           if (!row || teamMessages.some(m => m.id === row.id)) return;
           teamMessages.unshift(row);
           renderTeamFeed();
+          const onTeam = document.getElementById("view-team")?.classList.contains("active");
+          if (!onTeam && currentUser && row.user_id !== currentUser.id) {
+            teamUnreadCount++;
+            updateTeamUnreadBadge();
+            toast(`New ${row.tag || "Team"} note from ${row.author_name || "teammate"}`);
+          }
         })
         .on("postgres_changes", { event: "DELETE", schema: "public", table: "team_feed" }, (payload) => {
           const id = payload?.old?.id;
@@ -1687,6 +1768,12 @@
 
     function renderTracker() {
       const all = statsFor(leads);
+      const goalTarget = 5;
+      const goalPct = Math.min(100, Math.round((all.dialed / goalTarget) * 100));
+      const gText = document.getElementById("goalText");
+      const gBar = document.getElementById("goalBar");
+      if (gText) gText.textContent = `${all.dialed} / ${goalTarget} leads contacted${all.dialed >= goalTarget ? " — Goal hit! Keep collecting honest data." : " — aim for honest notes, not perfect scores."}`;
+      if (gBar) gBar.style.width = goalPct + "%";
       const c1 = statsFor(leads.filter(l => l.category === "Cat 1 (1-5)"));
       const c2 = statsFor(leads.filter(l => l.category === "Cat 2 (8-16)"));
 
@@ -1881,19 +1968,6 @@
         .map(x => x.boards);
       const boardD1 = otherBoards[s.name.length % otherBoards.length] || "Federal Clinic Licensing Board";
       const boardD2 = otherBoards[(s.name.length + 11) % otherBoards.length] || "Department of General Commerce Only";
-      const agreementOpts = [
-        s.agreement,
-        distractor1,
-        distractor2,
-        "HIPAA Business Associate Agreement (BAA)"
-      ];
-      const boardOpts = [
-        s.boards,
-        boardD1,
-        boardD2,
-        "None — aesthetic clinics are self-regulated"
-      ];
-      const tierOpts = [tierLabel, ...wrongTiers];
 
       const makeShuffled = (correctText, wrongs, seed) => {
         const arr = [correctText, ...wrongs];
@@ -2516,7 +2590,7 @@
     renderQuiz();
     initSupabase();
     const savedTab = localStorage.getItem(TAB_KEY);
-    switchTab(["tracker","scripts","guide","ui","quiz","team","profile"].includes(savedTab) ? savedTab : "tracker");
+    switchTab(["scripts","guide","ui","quiz","tracker","team","profile"].includes(savedTab) ? savedTab : "scripts");
   </script>
 </body>
 </html>
