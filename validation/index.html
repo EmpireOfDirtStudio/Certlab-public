@@ -659,6 +659,33 @@
         </div>
 
         <div class="card" style="padding:16px;margin-bottom:14px;">
+          <h3 style="margin:0 0 8px;font-size:1rem;">Who to Target (and Who to Skip)</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;font-size:0.84rem;line-height:1.55;">
+            <div style="background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.3);border-radius:8px;padding:12px;">
+              <strong style="color:var(--green);">✓ Best Targets (Call First)</strong>
+              <ul style="margin:6px 0 0;padding-left:18px;color:#e2e8f0;">
+                <li><strong>Cat 2 (8–16 staff):</strong> Multi-provider independent med spas with injectables, lasers, or GLP-1 programs.</li>
+                <li><strong>Cat 1 (1–5 staff):</strong> Owner-operated boutiques (fast decisions, often handle everything themselves).</li>
+                <li><strong>Ask for:</strong> Practice Manager, Clinic Director, or Owner (not front desk—unless they handle compliance).</li>
+                <li><strong>Best call windows:</strong> Tue–Thu, 10–11:30 AM or 2–4 PM local time.</li>
+              </ul>
+            </div>
+            <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.3);border-radius:8px;padding:12px;">
+              <strong style="color:#f87171;">✕ Skip for Now</strong>
+              <ul style="margin:6px 0 0;padding-left:18px;color:#e2e8f0;">
+                <li>National franchises or corporate chains (already locked into HQ software).</li>
+                <li>Hospital-owned cosmetic departments (slow enterprise buying).</li>
+                <li>Solo facial-only spas with no medical devices, injectables, or 1099s.</li>
+                <li>Anyone who needs full HIPAA/EHR/patient chart software—that's out of scope.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="hint" style="margin-top:10px;">
+            <strong>How your list saves:</strong> Your Call Tracker starts <strong>blank</strong> for new visitors and auto-saves privately in <em>this browser</em> every time you revisit the link. Click <strong>Export CSV</strong> to back up or switch devices—or use <strong>Import CSV</strong> to load a team list.
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px;margin-bottom:14px;">
           <h3 style="margin:0 0 8px;font-size:1rem;">How to Use the Call Tracker (30-Second Guide)</h3>
           <ul style="margin:0;padding-left:18px;font-size:0.84rem;line-height:1.65;color:#cbd5e1;">
             <li><strong>Step 1 — Pick a lead:</strong> Start with <code>Cat 2 (8-16)</code> multi-provider clinics first—they usually feel the most chasing pain.</li>
@@ -900,10 +927,10 @@
     let leads = (() => {
       try {
         const raw = localStorage.getItem(LEADS_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
       } catch (e) {}
-      localStorage.setItem(LEADS_KEY, JSON.stringify(SAMPLE_LEADS));
-      return structuredClone(SAMPLE_LEADS);
+      // Start blank for new visitors — each person adds their own businesses (auto-saved in their browser)
+      return [];
     })();
 
     function persistLeads() { localStorage.setItem(LEADS_KEY, JSON.stringify(leads)); }
@@ -982,7 +1009,14 @@
 
       const tbody = document.getElementById("tableBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="11" class="empty">No leads match your filters. Click "+ Add Lead" or "Load Cincy Sample".</td></tr>`;
+        tbody.innerHTML = leads.length === 0
+          ? `<tr><td colspan="11" class="empty" style="padding:32px;">
+              <div style="font-size:0.95rem;color:#e2e8f0;font-weight:600;margin-bottom:6px;">Your personal Call Tracker is blank &amp; ready</div>
+              <div style="font-size:0.82rem;margin-bottom:14px;">Add your own businesses below—your list auto-saves privately in this browser every time you visit.<br/>Use <strong>Export CSV</strong> / <strong>Import CSV</strong> to back up or move between devices.</div>
+              <button type="button" class="btn-primary" onclick="openModal()" style="margin-right:6px;">+ Add Your First Lead</button>
+              <button type="button" onclick="loadSample()">Load Cincy Sample</button>
+            </td></tr>`
+          : `<tr><td colspan="11" class="empty">No leads match your filters.</td></tr>`;
         return;
       }
       tbody.innerHTML = filtered.map(l => {
