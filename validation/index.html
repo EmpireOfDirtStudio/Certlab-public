@@ -225,6 +225,59 @@
     .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
     .toast { position: fixed; bottom: 20px; right: 20px; background: var(--green); color: #052e16; font-weight: 700; padding: 8px 14px; border-radius: 8px; font-size: 0.82rem; display: none; z-index: 200; }
     .toast.show { display: block; }
+
+    /* Mobile Responsive Layout */
+    html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    .tabs { -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    @media (max-width: 640px) {
+      body { padding: 12px 12px 44px; }
+      .topbar { gap: 10px; padding-bottom: 12px; margin-bottom: 14px; }
+      .brand { width: 100%; justify-content: space-between; }
+      .brand h1 { font-size: 1.12rem; }
+      .tabs {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        gap: 6px;
+      }
+      .tab-btn {
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 9px 13px;
+        font-size: 0.82rem;
+      }
+      .section-head { flex-direction: column; align-items: stretch; gap: 10px; }
+      .section-head .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+      .section-head .actions button,
+      .section-head .actions a,
+      .section-head .actions a button { width: 100%; }
+      .state-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+      .state-bar select { min-width: 0; width: 100%; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .kpi-value { font-size: 1.25rem; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
+      .toolbar input[type="search"],
+      .toolbar select,
+      .toolbar button { width: 100%; min-width: 0; }
+      .meta-bar { grid-template-columns: 1fr; }
+      .actions { flex-direction: column; }
+      .actions button { width: 100%; min-height: 42px; }
+      input, select, textarea { font-size: 16px; min-height: 42px; }
+      button, .btn { min-height: 40px; }
+      .card { padding: 14px; }
+      .q-card { padding: 14px; }
+      .opt { padding: 11px 12px; }
+      .modal-bg { padding: 8px; align-items: flex-end; }
+      .modal { padding: 16px; border-radius: 16px 16px 10px 10px; max-height: 94vh; }
+      .form-grid { grid-template-columns: 1fr; }
+      .modal-foot { flex-direction: column-reverse; }
+      .modal-foot button { width: 100%; }
+      .toast { left: 12px; right: 12px; bottom: 14px; text-align: center; }
+    }
   </style>
 </head>
 <body>
