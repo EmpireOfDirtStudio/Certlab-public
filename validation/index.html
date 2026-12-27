@@ -551,7 +551,7 @@
 
         <form class="card" onsubmit="postTeamMessage(event)" style="display:grid;gap:10px;margin-bottom:14px;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select id="teamTag" style="min-width:155px;">
+            <select id="teamTag" style="min-width:155px;" onchange="updateTeamTagHint()">
               <option value="Call Note">Call Note</option>
               <option value="Objection">Objection</option>
               <option value="DNC / Opt-Out">DNC / Opt-Out</option>
@@ -562,11 +562,17 @@
             </select>
             <span class="clinic-sub" id="teamPostingAs">Sign in to post with your display name (personal email stays hidden).</span>
           </div>
+          <div id="teamTagHint" style="font-size:0.79rem;color:var(--text-2);background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;line-height:1.45;"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <input id="teamMsgInput" placeholder="Log a quick note, objection quote, bug, or update..." style="flex:1;min-width:220px;" required />
+            <input id="teamMsgInput" placeholder="Log a quick note..." style="flex:1;min-width:220px;" required />
             <button type="submit" class="btn-primary">Post</button>
           </div>
         </form>
+
+        <details class="card" style="padding:12px 14px;margin-bottom:14px;">
+          <summary style="cursor:pointer;font-weight:700;font-size:0.84rem;color:var(--accent);">Category Guide &amp; Examples (Click to expand)</summary>
+          <div id="teamTagGuide" style="margin-top:10px;display:grid;gap:7px;font-size:0.8rem;"></div>
+        </details>
 
         <div class="toolbar">
           <input type="search" id="teamSearch" placeholder="Search team log..." oninput="renderTeamFeed()" />
@@ -967,8 +973,62 @@
 
     // Shared Team Log (Single moderated channel — no P2P DMs, no personal emails exposed)
     let teamMessages = [];
+    const TEAM_TAG_META = {
+      "Call Note": {
+        desc: "Quick factual summary of what happened on a call (no personal info or full scripts).",
+        example: 'e.g. "Clinic B (Cat 2, OH) — spoke with office manager, tracks 9 staff COIs in a Google Sheet, asked to circle back next month."'
+      },
+      "Objection": {
+        desc: "Exact pushback or wording heard so we can improve responses across the whole team.",
+        example: 'e.g. "Exact quote: \'We already use Boulevard so we thought it handled licenses too.\' Need to clarify booking vs. compliance."'
+      },
+      "DNC / Opt-Out": {
+        desc: "Log any business that asked not to be called again so the whole team respects the opt-out (do NOT post personal emails/numbers).",
+        example: 'e.g. "Maple Aesthetics (Cat 1, KY) — politely asked to be removed from outreach. Marked Not Interested / DNC."'
+      },
+      "Lead Insight": {
+        desc: "Patterns about tools spotted, staffing setups, best call windows, or who actually manages compliance.",
+        example: 'e.g. "Most Cat 2 clinics we checked run RepeatMD + Zenoti, and the Practice Manager—not the MD—handles renewals."'
+      },
+      "Bug / Fix": {
+        desc: "Broken buttons, typos, mobile display glitches, or confusing steps in the Validation Hub or prototype app.",
+        example: 'e.g. "iPhone Safari: Quiz Lab export box scrolls slightly tight when keyboard is open."'
+      },
+      "SOP / Rule": {
+        desc: "Process questions, wording clarifications, or updates for leadership before changing how we operate.",
+        example: 'e.g. "Should we log unanswered voicemails separately from Gatekeeper pickups in the tracker?"'
+      },
+      "Win": {
+        desc: "Completed honest validation calls, clear pain stories, or team milestones (accuracy counts as a win too!).",
+        example: 'e.g. "Completed 4 full research calls today—2 clinics scored Pain 4/5 and agreed to a follow-up look later."'
+      }
+    };
+
+    function updateTeamTagHint() {
+      const sel = document.getElementById("teamTag");
+      const hint = document.getElementById("teamTagHint");
+      const inp = document.getElementById("teamMsgInput");
+      if (!sel || !hint) return;
+      const meta = TEAM_TAG_META[sel.value] || TEAM_TAG_META["Call Note"];
+      hint.innerHTML = `<strong>${esc(sel.value)}:</strong> ${esc(meta.desc)}<div class="clinic-sub" style="margin-top:3px;font-style:italic;">${esc(meta.example)}</div>`;
+      if (inp) inp.placeholder = meta.example;
+    }
+
+    function renderTeamTagGuide() {
+      const box = document.getElementById("teamTagGuide");
+      if (!box) return;
+      box.innerHTML = Object.entries(TEAM_TAG_META).map(([tag, meta]) => `
+        <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:7px;padding:8px 10px;">
+          <span class="pill" style="margin-right:6px;">${esc(tag)}</span>
+          <span style="color:var(--text-2);">${esc(meta.desc)}</span>
+          <div class="clinic-sub" style="margin-top:3px;font-style:italic;">${esc(meta.example)}</div>
+        </div>
+      `).join("");
+    }
 
     async function loadTeamFeed(showMsg) {
+      updateTeamTagHint();
+      renderTeamTagGuide();
       const asEl = document.getElementById("teamPostingAs");
       if (asEl) {
         asEl.textContent = currentUser
