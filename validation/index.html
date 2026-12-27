@@ -403,6 +403,7 @@
         <button class="tab-btn" data-tab="guide" onclick="switchTab('guide')">Training Guide</button>
         <button class="tab-btn" data-tab="ui" onclick="switchTab('ui')">UI Tutorial</button>
         <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">Quiz Lab</button>
+        <button class="tab-btn" data-tab="team" onclick="switchTab('team')">Team Log</button>
         <button class="tab-btn" data-tab="profile" onclick="switchTab('profile')">Profile</button>
       </div>
     </div>
@@ -531,6 +532,53 @@
           </div>
         </div>
         <div id="uiStepsList" style="display:grid;gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SHARED TEAM LOG (Single channel, no P2P DMs, no emails exposed) -->
+    <section id="view-team" class="view">
+      <div class="narrow">
+        <div class="section-head">
+          <div>
+            <h2>Shared Team Log</h2>
+            <div class="subtitle">One shared channel for quick call notes, objections, bugs, and wins—no P2P DMs, no personal emails shown.</div>
+          </div>
+          <div class="actions">
+            <button type="button" onclick="loadTeamFeed(true)">Refresh</button>
+            <button type="button" onclick="exportTeamFeedCSV()">Export CSV</button>
+          </div>
+        </div>
+
+        <form class="card" onsubmit="postTeamMessage(event)" style="display:grid;gap:10px;margin-bottom:14px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="teamTag" style="min-width:140px;">
+              <option value="Call Note">Call Note</option>
+              <option value="Objection">Objection</option>
+              <option value="Bug / Idea">Bug / Idea</option>
+              <option value="Win">Win</option>
+              <option value="General">General</option>
+            </select>
+            <span class="clinic-sub" id="teamPostingAs">Sign in to post with your display name (personal email stays hidden).</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="teamMsgInput" placeholder="Log a quick note, objection quote, bug, or update..." style="flex:1;min-width:220px;" required />
+            <button type="submit" class="btn-primary">Post</button>
+          </div>
+        </form>
+
+        <div class="toolbar">
+          <input type="search" id="teamSearch" placeholder="Search team log..." oninput="renderTeamFeed()" />
+          <select id="teamFilter" onchange="renderTeamFeed()">
+            <option value="ALL">All Tags</option>
+            <option value="Call Note">Call Note</option>
+            <option value="Objection">Objection</option>
+            <option value="Bug / Idea">Bug / Idea</option>
+            <option value="Win">Win</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+
+        <div id="teamFeedList" style="display:grid;gap:8px;"></div>
       </div>
     </section>
 
@@ -909,7 +957,121 @@
       if (tab === "scripts") renderScriptsIndex();
       if (tab === "guide") renderStateGuide();
       if (tab === "ui") renderUITutorial();
+      if (tab === "team") loadTeamFeed(false);
       if (tab === "profile") renderProfileForm();
+    }
+
+    // Shared Team Log (Single moderated channel — no P2P DMs, no personal emails exposed)
+    let teamMessages = [];
+
+    async function loadTeamFeed(showMsg) {
+      const asEl = document.getElementById("teamPostingAs");
+      if (asEl) {
+        asEl.textContent = currentUser
+          ? `Posting as: ${profileData.name || currentUser.email.split("@")[0]} (email hidden)`
+          : "Sign in (top bar) to view & post to the shared team log.";
+      }
+      if (!sb || !currentUser) {
+        renderTeamFeed();
+        return;
+      }
+      try {
+        const { data, error } = await sb
+          .from("team_feed")
+          .select("id, user_id, author_name, tag, message, created_at")
+          .order("created_at", { ascending: false })
+          .limit(200);
+        if (error) throw error;
+        teamMessages = Array.isArray(data) ? data : [];
+        renderTeamFeed();
+        if (showMsg) toast("Team log refreshed");
+      } catch (err) {
+        console.warn("Team log load error:", err);
+        const list = document.getElementById("teamFeedList");
+        if (list) list.innerHTML = `<div class="card empty">Team log table isn't created in Supabase yet—run the short SQL snippet to activate it.</div>`;
+      }
+    }
+
+    function renderTeamFeed() {
+      const list = document.getElementById("teamFeedList");
+      if (!list) return;
+      if (!currentUser) {
+        list.innerHTML = `<div class="card empty">Click <strong>Sign In / Sync</strong> in the top bar to view and post to the shared team log.</div>`;
+        return;
+      }
+      const q = (document.getElementById("teamSearch")?.value || "").trim().toLowerCase();
+      const tagF = document.getElementById("teamFilter")?.value || "ALL";
+      const rows = teamMessages.filter(m => {
+        if (tagF !== "ALL" && m.tag !== tagF) return false;
+        if (q && !(m.message + " " + m.author_name + " " + m.tag).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!rows.length) {
+        list.innerHTML = `<div class="card empty">No team log entries yet. Post a quick call note or objection above!</div>`;
+        return;
+      }
+      list.innerHTML = rows.map(m => {
+        const mine = currentUser && m.user_id === currentUser.id;
+        return `<div class="card" style="padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:0.86rem;">${esc(m.author_name || "Team Member")}</strong>
+              <span class="pill">${esc(m.tag || "General")}</span>
+              <span class="clinic-sub" style="margin:0;">${new Date(m.created_at).toLocaleString()}</span>
+            </div>
+            ${mine ? `<button type="button" class="btn-danger" style="padding:2px 8px;font-size:0.72rem;min-height:26px;" onclick="deleteTeamMessage('${esc(m.id)}')">Delete</button>` : ""}
+          </div>
+          <div style="font-size:0.86rem;color:var(--text-2);line-height:1.45;white-space:pre-wrap;">${esc(m.message)}</div>
+        </div>`;
+      }).join("");
+    }
+
+    async function postTeamMessage(e) {
+      e.preventDefault();
+      if (!sb || !currentUser) return openAuthModal();
+      const inp = document.getElementById("teamMsgInput");
+      const tag = document.getElementById("teamTag").value;
+      const message = inp.value.trim();
+      if (!message) return;
+      const author_name = (profileData.name || "").trim() || currentUser.email.split("@")[0];
+      try {
+        const { error } = await sb.from("team_feed").insert({
+          user_id: currentUser.id,
+          author_name,
+          tag,
+          message,
+        });
+        if (error) throw error;
+        inp.value = "";
+        await loadTeamFeed(false);
+        toast("Posted to Team Log!");
+      } catch (err) {
+        toast("Could not post: " + (err?.message || "check Supabase setup"));
+      }
+    }
+
+    async function deleteTeamMessage(id) {
+      if (!sb || !currentUser) return;
+      if (!confirm("Delete this log entry?")) return;
+      try {
+        const { error } = await sb.from("team_feed").delete().eq("id", id);
+        if (error) throw error;
+        await loadTeamFeed(false);
+        toast("Deleted");
+      } catch (err) {
+        toast("Could not delete: " + (err?.message || "error"));
+      }
+    }
+
+    function exportTeamFeedCSV() {
+      if (!teamMessages.length) return toast("Nothing to export yet");
+      const rows = [["Date", "Author", "Tag", "Message"], ...teamMessages.map(m => [m.created_at, m.author_name, m.tag, m.message])];
+      const csv = rows.map(r => r.map(csvEscape).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "certlab_team_log_" + new Date().toISOString().slice(0, 10) + ".csv";
+      a.click();
+      toast("Team log CSV exported!");
     }
 
     // Profile Setup & Contact Info (persists locally + syncs to Supabase)
@@ -2214,7 +2376,7 @@
     renderQuiz();
     initSupabase();
     const savedTab = localStorage.getItem(TAB_KEY);
-    switchTab(["tracker","scripts","guide","ui","quiz","profile"].includes(savedTab) ? savedTab : "tracker");
+    switchTab(["tracker","scripts","guide","ui","quiz","team","profile"].includes(savedTab) ? savedTab : "tracker");
   </script>
 </body>
 </html>
