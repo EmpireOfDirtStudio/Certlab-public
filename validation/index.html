@@ -516,12 +516,56 @@
           <button id="authSubmitBtn" type="submit" class="btn-primary" style="width:100%;margin-top:4px;">Sign In</button>
         </form>
       </div>
+      <div id="authMfaChallengeView" style="display:none;">
+        <p class="subtitle" style="margin-bottom:12px;">Enter the 6-digit code from your authenticator app (Google Authenticator, Authy, 1Password, or Apple Passwords) to finish signing in.</p>
+        <form onsubmit="submitMfaChallenge(event)" style="display:grid;gap:10px;">
+          <div class="field">
+            <label>6-Digit Verification Code</label>
+            <input id="mfaChallengeCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" autocomplete="one-time-code" style="letter-spacing:0.25em;font-size:1.1rem;font-weight:700;text-align:center;" />
+          </div>
+          <div id="mfaChallengeErr" style="display:none;color:var(--red);font-size:0.8rem;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);border-radius:8px;padding:8px 10px;"></div>
+          <button id="mfaChallengeBtn" type="submit" class="btn-primary" style="width:100%;">Verify Code</button>
+          <button type="button" onclick="signOutSupabase()" style="width:100%;">Cancel &amp; Sign Out</button>
+        </form>
+      </div>
       <div id="authSignedInView" style="display:none;">
-        <div style="background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.3);border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+        <div style="background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.3);border-radius:10px;padding:12px 14px;margin-bottom:12px;">
           <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--green);letter-spacing:0.06em;">Cloud Sync Active</div>
           <div id="authUserEmail" style="font-size:0.95rem;font-weight:700;margin-top:3px;"></div>
           <div id="authLastSync" class="clinic-sub" style="margin-top:2px;">Your list is private to your account (Row Level Security enabled).</div>
         </div>
+
+        <!-- Two-Factor Auth (TOTP) Section -->
+        <div style="background:rgba(15,23,42,0.55);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <strong style="font-size:0.84rem;">Two-Factor Auth (2FA)</strong>
+            <span id="mfaStatusBadge" class="badge st-not-called">Off</span>
+          </div>
+          <div id="mfaOffControls">
+            <div class="clinic-sub" style="margin-bottom:8px;">Protect your account with an authenticator app (Google Authenticator, Authy, 1Password, or Apple Passwords).</div>
+            <button type="button" onclick="startMfaEnroll()" style="width:100%;border-color:rgba(56,189,248,0.45);color:var(--accent);">Enable 2FA</button>
+          </div>
+          <div id="mfaEnrollBox" style="display:none;margin-top:8px;">
+            <div class="clinic-sub" style="margin-bottom:8px;">1. Scan this QR code in your authenticator app:</div>
+            <div style="background:#fff;padding:8px;border-radius:8px;display:inline-block;margin-bottom:8px;">
+              <img id="mfaQrImg" alt="2FA QR Code" style="width:150px;height:150px;display:block;" />
+            </div>
+            <div class="clinic-sub" style="margin-bottom:8px;word-break:break-all;">Or enter key: <code id="mfaSecretText" style="color:#e2e8f0;"></code></div>
+            <form onsubmit="verifyMfaEnroll(event)" style="display:grid;gap:8px;">
+              <input id="mfaEnrollCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="Enter 6-digit code" autocomplete="one-time-code" style="text-align:center;font-weight:700;letter-spacing:0.2em;" />
+              <div id="mfaEnrollErr" style="display:none;color:var(--red);font-size:0.78rem;"></div>
+              <div style="display:flex;gap:8px;">
+                <button type="submit" class="btn-primary" style="flex:1;">Verify &amp; Activate</button>
+                <button type="button" onclick="cancelMfaEnroll()">Cancel</button>
+              </div>
+            </form>
+          </div>
+          <div id="mfaOnControls" style="display:none;">
+            <div class="clinic-sub" style="margin-bottom:8px;">Your account requires a 6-digit authenticator code on sign-in.</div>
+            <button type="button" class="btn-danger" onclick="disableMfa()" style="width:100%;">Disable 2FA</button>
+          </div>
+        </div>
+
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-primary" onclick="pushCloudState(true)" style="flex:1;">Sync Now</button>
           <button type="button" class="btn-danger" onclick="signOutSupabase()" style="flex:1;">Sign Out</button>
@@ -1527,12 +1571,18 @@
       }
     }
 
+    let enrollingFactorId = null;
+    let challengeFactorId = null;
+    let activeMfaFactorId = null;
+
     function updateAuthUI() {
       const btn = document.getElementById("authStatusBtn");
       const outView = document.getElementById("authSignedOutView");
+      const mfaView = document.getElementById("authMfaChallengeView");
       const inView = document.getElementById("authSignedInView");
       const emailEl = document.getElementById("authUserEmail");
       if (!btn) return;
+      if (mfaView) mfaView.style.display = "none";
       if (currentUser) {
         const short = currentUser.email.split("@")[0];
         btn.textContent = "☁ " + short;
@@ -1541,12 +1591,118 @@
         if (outView) outView.style.display = "none";
         if (inView) inView.style.display = "block";
         if (emailEl) emailEl.textContent = currentUser.email;
+        refreshMfaStatus();
       } else {
         btn.textContent = "Sign In / Sync";
         btn.style.borderColor = "rgba(56,189,248,0.45)";
         btn.style.color = "var(--accent)";
         if (outView) outView.style.display = "block";
         if (inView) inView.style.display = "none";
+      }
+    }
+
+    async function refreshMfaStatus() {
+      if (!sb || !currentUser) return;
+      try {
+        const { data } = await sb.auth.mfa.listFactors();
+        const verified = (data?.totp || []).find(f => f.status === "verified");
+        activeMfaFactorId = verified ? verified.id : null;
+        const badge = document.getElementById("mfaStatusBadge");
+        const offBox = document.getElementById("mfaOffControls");
+        const onBox = document.getElementById("mfaOnControls");
+        const enrollBox = document.getElementById("mfaEnrollBox");
+        if (!badge) return;
+        if (verified) {
+          badge.textContent = "Active";
+          badge.className = "badge st-completed";
+          offBox.style.display = "none";
+          enrollBox.style.display = "none";
+          onBox.style.display = "block";
+        } else {
+          badge.textContent = "Off";
+          badge.className = "badge st-not-called";
+          offBox.style.display = "block";
+          onBox.style.display = "none";
+        }
+      } catch (e) {}
+    }
+
+    async function startMfaEnroll() {
+      if (!sb) return;
+      const errBox = document.getElementById("mfaEnrollErr");
+      errBox.style.display = "none";
+      try {
+        const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Authenticator App" });
+        if (error) throw error;
+        enrollingFactorId = data.id;
+        document.getElementById("mfaQrImg").src = data.totp.qr_code;
+        document.getElementById("mfaSecretText").textContent = data.totp.secret;
+        document.getElementById("mfaOffControls").style.display = "none";
+        document.getElementById("mfaEnrollBox").style.display = "block";
+        document.getElementById("mfaEnrollCode").value = "";
+      } catch (err) {
+        toast(err?.message || "Could not start 2FA setup");
+      }
+    }
+
+    function cancelMfaEnroll() {
+      if (enrollingFactorId && sb) {
+        sb.auth.mfa.unenroll({ factorId: enrollingFactorId }).catch(() => {});
+      }
+      enrollingFactorId = null;
+      document.getElementById("mfaEnrollBox").style.display = "none";
+      document.getElementById("mfaOffControls").style.display = "block";
+    }
+
+    async function verifyMfaEnroll(e) {
+      e.preventDefault();
+      if (!sb || !enrollingFactorId) return;
+      const code = document.getElementById("mfaEnrollCode").value.trim();
+      const errBox = document.getElementById("mfaEnrollErr");
+      errBox.style.display = "none";
+      try {
+        const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: enrollingFactorId, code });
+        if (error) throw error;
+        enrollingFactorId = null;
+        await refreshMfaStatus();
+        toast("2FA enabled!");
+      } catch (err) {
+        errBox.textContent = err?.message || "Invalid 6-digit code. Try again.";
+        errBox.style.display = "block";
+      }
+    }
+
+    async function disableMfa() {
+      if (!sb || !activeMfaFactorId) return;
+      if (!confirm("Disable 2FA on your account?")) return;
+      try {
+        const { error } = await sb.auth.mfa.unenroll({ factorId: activeMfaFactorId });
+        if (error) throw error;
+        activeMfaFactorId = null;
+        await refreshMfaStatus();
+        toast("2FA disabled");
+      } catch (err) {
+        toast(err?.message || "Could not disable 2FA");
+      }
+    }
+
+    async function submitMfaChallenge(e) {
+      e.preventDefault();
+      if (!sb || !challengeFactorId) return;
+      const code = document.getElementById("mfaChallengeCode").value.trim();
+      const errBox = document.getElementById("mfaChallengeErr");
+      errBox.style.display = "none";
+      try {
+        const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: challengeFactorId, code });
+        if (error) throw error;
+        challengeFactorId = null;
+        updateAuthUI();
+        await pullCloudState();
+        toast("Verified & synced!");
+        closeAuthModal();
+      } catch (err) {
+        errBox.textContent = err?.message || "Invalid 6-digit code.";
+        errBox.style.display = "block";
       }
     }
 
@@ -1613,6 +1769,20 @@
         } else {
           const { error } = await sb.auth.signInWithPassword({ email, password });
           if (error) throw error;
+          const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+          if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+            const { data: factors } = await sb.auth.mfa.listFactors();
+            const totp = (factors?.totp || []).find(f => f.status === "verified");
+            if (totp) {
+              challengeFactorId = totp.id;
+              document.getElementById("authSignedOutView").style.display = "none";
+              document.getElementById("authSignedInView").style.display = "none";
+              document.getElementById("authMfaChallengeView").style.display = "block";
+              document.getElementById("mfaChallengeCode").value = "";
+              document.getElementById("mfaChallengeErr").style.display = "none";
+              return;
+            }
+          }
           toast("Signed in — syncing your list!");
           closeAuthModal();
         }
