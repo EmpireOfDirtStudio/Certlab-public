@@ -298,6 +298,7 @@
         <button class="tab-btn" data-tab="guide" onclick="switchTab('guide')">Training Guide</button>
         <button class="tab-btn" data-tab="ui" onclick="switchTab('ui')">UI Tutorial</button>
         <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">Quiz Lab</button>
+        <button class="tab-btn" data-tab="profile" onclick="switchTab('profile')">Profile</button>
       </div>
     </div>
 
@@ -425,6 +426,63 @@
           </div>
         </div>
         <div id="uiStepsList" style="display:grid;gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PROFILE SETUP -->
+    <section id="view-profile" class="view">
+      <div class="narrow">
+        <div class="section-head">
+          <div>
+            <h2>Profile &amp; Contact Info</h2>
+            <div class="subtitle">Set up your profile, photo, bio, CertGuard contact email, and optional business number. Auto-saves locally and syncs to your cloud account when signed in.</div>
+          </div>
+        </div>
+
+        <form class="card" onsubmit="saveProfileForm(event)" style="display:grid;gap:16px;">
+          <!-- Photo Upload Row -->
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--border);">
+            <div id="profileAvatarPreview" style="width:76px;height:76px;border-radius:50%;background:var(--panel-2);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:var(--accent);overflow:hidden;flex-shrink:0;">?</div>
+            <div style="display:grid;gap:6px;">
+              <strong style="font-size:0.9rem;">Profile Photo</strong>
+              <div class="clinic-sub">JPG, PNG, or WebP — auto-resized for fast cloud sync.</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:2px;">
+                <button type="button" class="btn-primary" onclick="document.getElementById('profilePhotoInput').click()">Upload Photo</button>
+                <button type="button" onclick="removeProfilePhoto()">Remove</button>
+                <input id="profilePhotoInput" type="file" accept="image/*" style="display:none;" onchange="handleProfilePhotoUpload(event)" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>Full Name / Display Name</label>
+              <input id="prof_name" placeholder="e.g. Jordan Miller" />
+            </div>
+            <div class="field">
+              <label>Role / Title</label>
+              <input id="prof_role" placeholder="e.g. Outreach Lead / Co-Founder" />
+            </div>
+            <div class="field">
+              <label>CertGuard Contact Email</label>
+              <input id="prof_contactEmail" type="email" placeholder="e.g. jordan.outreach@gmail.com" />
+            </div>
+            <div class="field">
+              <label>Business Number <span style="font-weight:400;color:var(--muted);">(Optional)</span></label>
+              <input id="prof_bizPhone" type="tel" placeholder="e.g. (513) 555-0148" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>About Me</label>
+            <textarea id="prof_bio" placeholder="Short bio, territory, target industries, or hours you usually call..." style="min-height:92px;"></textarea>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--border);">
+            <span id="profileSavedNote" class="clinic-sub">Not saved yet in this session.</span>
+            <button type="submit" class="btn-primary">Save Profile</button>
+          </div>
+        </form>
       </div>
     </section>
 
@@ -746,6 +804,95 @@
       if (tab === "scripts") renderScriptsIndex();
       if (tab === "guide") renderStateGuide();
       if (tab === "ui") renderUITutorial();
+      if (tab === "profile") renderProfileForm();
+    }
+
+    // Profile Setup & Contact Info (persists locally + syncs to Supabase)
+    const PROFILE_KEY = "certguard_profile_v1";
+    let profileData = (() => {
+      try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}"); } catch { return {}; }
+    })();
+
+    function getProfileInitials(name) {
+      const p = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (!p.length) return "?";
+      return p.length === 1 ? p[0].slice(0, 2).toUpperCase() : (p[0][0] + p[p.length - 1][0]).toUpperCase();
+    }
+
+    function renderProfileForm() {
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ""; };
+      setVal("prof_name", profileData.name);
+      setVal("prof_role", profileData.role);
+      setVal("prof_contactEmail", profileData.contactEmail);
+      setVal("prof_bizPhone", profileData.bizPhone);
+      setVal("prof_bio", profileData.bio);
+      const av = document.getElementById("profileAvatarPreview");
+      if (av) {
+        if (profileData.photo) {
+          av.innerHTML = `<img src="${profileData.photo}" alt="Profile photo" style="width:100%;height:100%;object-fit:cover;display:block;" />`;
+        } else {
+          av.textContent = getProfileInitials(profileData.name || (currentUser?.email || ""));
+        }
+      }
+      const note = document.getElementById("profileSavedNote");
+      if (note && profileData.updatedAt) {
+        note.textContent = "Saved " + new Date(profileData.updatedAt).toLocaleString();
+      }
+    }
+
+    function handleProfilePhotoUpload(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 200;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          profileData.photo = canvas.toDataURL("image/jpeg", 0.82);
+          profileData.updatedAt = new Date().toISOString();
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(profileData));
+          renderProfileForm();
+          scheduleCloudSync();
+          toast("Profile photo updated!");
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      ev.target.value = "";
+    }
+
+    function removeProfilePhoto() {
+      delete profileData.photo;
+      profileData.updatedAt = new Date().toISOString();
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profileData));
+      renderProfileForm();
+      scheduleCloudSync();
+      toast("Photo removed");
+    }
+
+    function saveProfileForm(e) {
+      e.preventDefault();
+      profileData = {
+        ...profileData,
+        name: document.getElementById("prof_name").value.trim(),
+        role: document.getElementById("prof_role").value.trim(),
+        contactEmail: document.getElementById("prof_contactEmail").value.trim(),
+        bizPhone: document.getElementById("prof_bizPhone").value.trim(),
+        bio: document.getElementById("prof_bio").value.trim(),
+        updatedAt: new Date().toISOString(),
+      };
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profileData));
+      renderProfileForm();
+      scheduleCloudSync();
+      toast(currentUser ? "Profile saved & synced!" : "Profile saved locally!");
     }
 
     function copyText(txt, label) {
@@ -1809,7 +1956,7 @@
       try {
         const { data, error } = await sb
           .from("validation_profiles")
-          .select("leads, ui_done, selected_state, updated_at")
+          .select("*")
           .eq("user_id", currentUser.id)
           .maybeSingle();
         if (error) throw error;
@@ -1820,7 +1967,6 @@
         }
         const cloudLeads = Array.isArray(data.leads) ? data.leads : [];
         if (cloudLeads.length === 0 && leads.length > 0) {
-          // Preserve local leads if cloud row is still empty
           await pushCloudState(false);
         } else {
           leads = cloudLeads;
@@ -1828,6 +1974,11 @@
         }
         if (Array.isArray(data.ui_done)) {
           localStorage.setItem(UI_TUT_KEY, JSON.stringify(data.ui_done));
+        }
+        if (data.profile && typeof data.profile === "object" && Object.keys(data.profile).length > 0) {
+          profileData = data.profile;
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(profileData));
+          renderProfileForm();
         }
         if (data.selected_state) {
           selectedStateAbbr = data.selected_state;
@@ -1864,10 +2015,17 @@
           user_id: currentUser.id,
           leads,
           ui_done: getUIDone(),
+          profile: profileData,
           selected_state: localStorage.getItem(STATE_KEY) || "OH",
           updated_at: nowIso,
         };
-        const { error } = await sb.from("validation_profiles").upsert(payload, { onConflict: "user_id" });
+        let { error } = await sb.from("validation_profiles").upsert(payload, { onConflict: "user_id" });
+        if (error && String(error.message || "").includes("profile")) {
+          // Graceful fallback if SQL column hasn't been added yet
+          delete payload.profile;
+          const retry = await sb.from("validation_profiles").upsert(payload, { onConflict: "user_id" });
+          error = retry.error;
+        }
         if (error) throw error;
         const syncEl = document.getElementById("authLastSync");
         if (syncEl) syncEl.textContent = "Last synced: " + new Date(nowIso).toLocaleTimeString();
@@ -1883,11 +2041,12 @@
     renderStateGuide();
     renderScriptsIndex();
     renderUITutorial();
+    renderProfileForm();
     initQuizSelector();
     renderQuiz();
     initSupabase();
     const savedTab = localStorage.getItem(TAB_KEY);
-    switchTab(["tracker","scripts","guide","ui","quiz"].includes(savedTab) ? savedTab : "tracker");
+    switchTab(["tracker","scripts","guide","ui","quiz","profile"].includes(savedTab) ? savedTab : "tracker");
   </script>
 </body>
 </html>
