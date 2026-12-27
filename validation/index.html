@@ -1904,11 +1904,21 @@
       btn.textContent = authMode === "signin" ? "Signing in..." : "Creating account...";
       try {
         if (authMode === "signup") {
-          const { data, error } = await sb.auth.signUp({ email, password });
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: "https://empireofdirtstudio.github.io/Certlab-public/validation/",
+            },
+          });
           if (error) throw error;
           if (!data.session) {
-            infoBox.textContent = "Verification email sent! Open your inbox (check Spam/Promotions too), click the verify link, then come back and sign in.";
+            document.getElementById("authPassword").value = "";
+            document.getElementById("authPasswordConfirm").value = "";
+            setAuthMode("signin");
+            infoBox.textContent = "Verification email sent! Click the link in your inbox (check Spam/Promotions too), then sign in below.";
             infoBox.style.display = "block";
+            return;
           } else {
             toast("Account created & synced!");
             closeAuthModal();
