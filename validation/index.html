@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CertGuard Lab — Validation Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -286,7 +287,10 @@
     <div class="topbar">
       <div class="brand">
         <h1>CertGuard Lab</h1>
-        <span class="ver">v1.2 · US + AU/NZ Hub</span>
+        <span class="ver">v1.3 · Cloud Sync</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button id="authStatusBtn" type="button" onclick="openAuthModal()" style="border-color:rgba(56,189,248,0.45);color:var(--accent);font-size:0.78rem;padding:6px 11px;">Sign In / Sync</button>
       </div>
       <div class="tabs">
         <button class="tab-btn active" data-tab="tracker" onclick="switchTab('tracker')">Call Tracker</button>
@@ -475,6 +479,47 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- Auth / Cloud Sync Modal -->
+  <div class="modal-bg" id="authModalBg" onclick="if(event.target===this) closeAuthModal()">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <h2 id="authModalTitle" style="font-size:1.1rem;">Cloud Account &amp; Sync</h2>
+        <button type="button" onclick="closeAuthModal()">Close</button>
+      </div>
+      <div id="authSignedOutView">
+        <p class="subtitle" style="margin-bottom:12px;">Sign in or create a free account so your personal Call Tracker, UI Tutorial progress, and target state follow you across phone and computer.</p>
+        <div class="tabs" style="margin-bottom:12px;">
+          <button type="button" id="authTabSignIn" class="tab-btn active" onclick="setAuthMode('signin')" style="flex:1;">Sign In</button>
+          <button type="button" id="authTabSignUp" class="tab-btn" onclick="setAuthMode('signup')" style="flex:1;">Create Account</button>
+        </div>
+        <form onsubmit="submitAuthForm(event)" style="display:grid;gap:10px;">
+          <div class="field">
+            <label>Email</label>
+            <input id="authEmail" type="email" required placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input id="authPassword" type="password" required minlength="6" placeholder="At least 6 characters" autocomplete="current-password" />
+          </div>
+          <div id="authErrorMsg" style="display:none;color:var(--red);font-size:0.8rem;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);border-radius:8px;padding:8px 10px;"></div>
+          <div id="authInfoMsg" style="display:none;color:var(--green);font-size:0.8rem;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);border-radius:8px;padding:8px 10px;"></div>
+          <button id="authSubmitBtn" type="submit" class="btn-primary" style="width:100%;margin-top:4px;">Sign In</button>
+        </form>
+      </div>
+      <div id="authSignedInView" style="display:none;">
+        <div style="background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.3);border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+          <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--green);letter-spacing:0.06em;">Cloud Sync Active</div>
+          <div id="authUserEmail" style="font-size:0.95rem;font-weight:700;margin-top:3px;"></div>
+          <div id="authLastSync" class="clinic-sub" style="margin-top:2px;">Your list is private to your account (Row Level Security enabled).</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-primary" onclick="pushCloudState(true)" style="flex:1;">Sync Now</button>
+          <button type="button" class="btn-danger" onclick="signOutSupabase()" style="flex:1;">Sign Out</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Add / Edit Lead Modal -->
@@ -793,10 +838,12 @@
       if (done.has(id)) done.delete(id); else done.add(id);
       localStorage.setItem(UI_TUT_KEY, JSON.stringify([...done]));
       renderUITutorial();
+      scheduleCloudSync();
     }
     function resetUITutorial() {
       localStorage.removeItem(UI_TUT_KEY);
       renderUITutorial();
+      scheduleCloudSync();
       toast("UI tutorial progress reset");
     }
     function renderUITutorial() {
@@ -986,7 +1033,10 @@
       return [];
     })();
 
-    function persistLeads() { localStorage.setItem(LEADS_KEY, JSON.stringify(leads)); }
+    function persistLeads() {
+      localStorage.setItem(LEADS_KEY, JSON.stringify(leads));
+      scheduleCloudSync();
+    }
     function avg(nums) {
       const v = nums.map(Number).filter(n => !isNaN(n) && n > 0);
       return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : "—";
@@ -1444,6 +1494,202 @@
       lastPayload = null;
     }
 
+    // =========================================================
+    // SUPABASE AUTH & PRIVATE CLOUD SYNC (RLS-Protected)
+    // =========================================================
+    const SUPABASE_URL = "https://qnttawkdqlmpjjmtixex.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_GtpWtRmlnrdMoWoy6lcs5Q_JKPnBPfI";
+    let sb = null;
+    let currentUser = null;
+    let authMode = "signin";
+    let syncTimer = null;
+
+    function initSupabase() {
+      try {
+        if (!window.supabase || !window.supabase.createClient) return;
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        sb.auth.getSession().then(({ data }) => {
+          handleSessionChange(data?.session?.user || null, true);
+        });
+        sb.auth.onAuthStateChange((_event, session) => {
+          handleSessionChange(session?.user || null, false);
+        });
+      } catch (e) {
+        console.warn("Supabase init skipped:", e);
+      }
+    }
+
+    function updateAuthUI() {
+      const btn = document.getElementById("authStatusBtn");
+      const outView = document.getElementById("authSignedOutView");
+      const inView = document.getElementById("authSignedInView");
+      const emailEl = document.getElementById("authUserEmail");
+      if (!btn) return;
+      if (currentUser) {
+        const short = currentUser.email.split("@")[0];
+        btn.textContent = "☁ " + short;
+        btn.style.borderColor = "rgba(52,211,153,0.5)";
+        btn.style.color = "var(--green)";
+        if (outView) outView.style.display = "none";
+        if (inView) inView.style.display = "block";
+        if (emailEl) emailEl.textContent = currentUser.email;
+      } else {
+        btn.textContent = "Sign In / Sync";
+        btn.style.borderColor = "rgba(56,189,248,0.45)";
+        btn.style.color = "var(--accent)";
+        if (outView) outView.style.display = "block";
+        if (inView) inView.style.display = "none";
+      }
+    }
+
+    async function handleSessionChange(user, isBoot) {
+      const changed = (user?.id || null) !== (currentUser?.id || null);
+      currentUser = user;
+      updateAuthUI();
+      if (user && (changed || isBoot)) {
+        await pullCloudState();
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById("authErrorMsg").style.display = "none";
+      document.getElementById("authInfoMsg").style.display = "none";
+      updateAuthUI();
+      document.getElementById("authModalBg").classList.add("open");
+    }
+    function closeAuthModal() {
+      document.getElementById("authModalBg").classList.remove("open");
+    }
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("authTabSignIn").classList.toggle("active", mode === "signin");
+      document.getElementById("authTabSignUp").classList.toggle("active", mode === "signup");
+      document.getElementById("authSubmitBtn").textContent = mode === "signin" ? "Sign In" : "Create Free Account";
+      document.getElementById("authErrorMsg").style.display = "none";
+      document.getElementById("authInfoMsg").style.display = "none";
+    }
+
+    async function submitAuthForm(e) {
+      e.preventDefault();
+      if (!sb) return toast("Cloud service unavailable offline.");
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const errBox = document.getElementById("authErrorMsg");
+      const infoBox = document.getElementById("authInfoMsg");
+      const btn = document.getElementById("authSubmitBtn");
+      errBox.style.display = "none";
+      infoBox.style.display = "none";
+      btn.disabled = true;
+      btn.textContent = authMode === "signin" ? "Signing in..." : "Creating account...";
+      try {
+        if (authMode === "signup") {
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) throw error;
+          if (!data.session) {
+            infoBox.textContent = "Account created! Check your email to confirm, then sign in.";
+            infoBox.style.display = "block";
+          } else {
+            toast("Account created & synced!");
+            closeAuthModal();
+          }
+        } else {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          toast("Signed in — syncing your list!");
+          closeAuthModal();
+        }
+      } catch (err) {
+        errBox.textContent = err?.message || "Could not sign in. Please check your details.";
+        errBox.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === "signin" ? "Sign In" : "Create Free Account";
+      }
+    }
+
+    async function signOutSupabase() {
+      if (!sb) return;
+      await sb.auth.signOut();
+      currentUser = null;
+      updateAuthUI();
+      closeAuthModal();
+      toast("Signed out (local copy kept in this browser)");
+    }
+
+    async function pullCloudState() {
+      if (!sb || !currentUser) return;
+      try {
+        const { data, error } = await sb
+          .from("validation_profiles")
+          .select("leads, ui_done, selected_state, updated_at")
+          .eq("user_id", currentUser.id)
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) {
+          // First login for this user — upload whatever local leads they already started with
+          await pushCloudState(false);
+          return;
+        }
+        const cloudLeads = Array.isArray(data.leads) ? data.leads : [];
+        if (cloudLeads.length === 0 && leads.length > 0) {
+          // Preserve local leads if cloud row is still empty
+          await pushCloudState(false);
+        } else {
+          leads = cloudLeads;
+          localStorage.setItem(LEADS_KEY, JSON.stringify(leads));
+        }
+        if (Array.isArray(data.ui_done)) {
+          localStorage.setItem(UI_TUT_KEY, JSON.stringify(data.ui_done));
+        }
+        if (data.selected_state) {
+          selectedStateAbbr = data.selected_state;
+          quizStateAbbr = data.selected_state;
+          localStorage.setItem(STATE_KEY, data.selected_state);
+          const s1 = document.getElementById("stateSelect");
+          const s2 = document.getElementById("quizStateSelect");
+          if (s1) s1.value = data.selected_state;
+          if (s2) s2.value = data.selected_state;
+          renderStateGuide();
+        }
+        renderTracker();
+        renderUITutorial();
+        const syncEl = document.getElementById("authLastSync");
+        if (syncEl && data.updated_at) {
+          syncEl.textContent = "Last synced: " + new Date(data.updated_at).toLocaleString();
+        }
+      } catch (err) {
+        console.warn("Cloud pull error:", err);
+      }
+    }
+
+    function scheduleCloudSync() {
+      if (!sb || !currentUser) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => pushCloudState(false), 600);
+    }
+
+    async function pushCloudState(showToast) {
+      if (!sb || !currentUser) return;
+      try {
+        const nowIso = new Date().toISOString();
+        const payload = {
+          user_id: currentUser.id,
+          leads,
+          ui_done: getUIDone(),
+          selected_state: localStorage.getItem(STATE_KEY) || "OH",
+          updated_at: nowIso,
+        };
+        const { error } = await sb.from("validation_profiles").upsert(payload, { onConflict: "user_id" });
+        if (error) throw error;
+        const syncEl = document.getElementById("authLastSync");
+        if (syncEl) syncEl.textContent = "Last synced: " + new Date(nowIso).toLocaleTimeString();
+        if (showToast) toast("Synced to cloud!");
+      } catch (err) {
+        console.warn("Cloud push error:", err);
+        if (showToast) toast("Sync failed — check connection");
+      }
+    }
+
     // Boot
     initStateSelector();
     renderStateGuide();
@@ -1451,6 +1697,7 @@
     renderUITutorial();
     initQuizSelector();
     renderQuiz();
+    initSupabase();
     const savedTab = localStorage.getItem(TAB_KEY);
     switchTab(["tracker","scripts","guide","ui","quiz"].includes(savedTab) ? savedTab : "tracker");
   </script>
