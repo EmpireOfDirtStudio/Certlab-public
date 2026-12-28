@@ -173,6 +173,43 @@
           </div>
         </div>
         <div id="uiStepsList" style="display:grid;gap:10px;"></div>
+
+        <!-- Custom UI Theming & Editable Templates Showcase -->
+        <div class="card" style="margin-top:20px;">
+          <div class="section-head" style="margin-bottom:12px;">
+            <div>
+              <h3 style="font-size:1.02rem;font-weight:700;">Custom UI Theming Demo &amp; Editable Templates</h3>
+              <div class="subtitle">Pick a corporate theme preset and edit the text live to showcase how the same platform looks branded for any business.</div>
+            </div>
+            <div class="actions">
+              <button type="button" onclick="resetThemeDemo()">Reset</button>
+              <button type="button" class="btn-primary" onclick="copyThemeDemoSummary()">Copy Spec</button>
+            </div>
+          </div>
+
+          <div id="themePresetButtons" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;"></div>
+
+          <div class="form-grid" style="margin-bottom:14px;">
+            <div class="field">
+              <label>Brand / Business Name</label>
+              <input id="demoOrgName" oninput="renderThemeDemoPreview()" />
+            </div>
+            <div class="field">
+              <label>Button Label (CTA)</label>
+              <input id="demoCtaText" oninput="renderThemeDemoPreview()" />
+            </div>
+            <div class="field full">
+              <label>Headline</label>
+              <input id="demoHeadline" oninput="renderThemeDemoPreview()" />
+            </div>
+            <div class="field full">
+              <label>Subtitle / Description</label>
+              <textarea id="demoSubtitle" oninput="renderThemeDemoPreview()" style="min-height:60px;"></textarea>
+            </div>
+          </div>
+
+          <div id="themeDemoPreview"></div>
+        </div>
       </div>
     </section>
 
