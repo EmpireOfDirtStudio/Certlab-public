@@ -1,0 +1,20 @@
+    // Add future quiz levels right here — one file forever
+    const QUIZ_BANK = [
+      {
+        id: "level1",
+        title: "Level 1 — Foundations & Ohio Terms",
+        questions: [
+          { id: "q1", type: "mc", tag: "Ohio Terminology", text: "In Ohio, what is the specific legal name of the written collaborative agreement required between an APRN/CNP and their collaborating physician?", options: ["HIPAA Business Associate Agreement (BAA)", "Standard Care Arrangement (SCA)", "Independent Practice Charter (IPC)", "Standing Pharmacy Order (SPO)"], correct: 1 },
+          { id: "q2", type: "mc", tag: "Ohio Licensing", text: "Which Ohio license must a med spa hold to legally stock prescription injectables like Botox, dermal fillers, or GLP-1s?", options: ["State Medical Board Clinic Permit (SMCP)", "DEA Schedule V Facility Certificate", "Terminal Distributor of Dangerous Drugs (TDDD)", "Ohio Cosmetology Retail License"], correct: 2 },
+          { id: "q3", type: "mc", tag: "Scope of Practice", text: "Under Ohio law, which statement about operating medical lasers (Class IIIb/IV, like BBL or Moxi) is true?", options: ["Any licensed esthetician can operate them independently", "They are treated as the practice of medicine and require proper medical licensure/delegation", "Only doctors can own them, but anyone trained by the manufacturer can fire them", "No state board oversees cosmetic lasers in Ohio"], correct: 1 },
+          { id: "q4", type: "mc", tag: "Competitor IQ", text: "You see RepeatMD on Grace & Glam's website. What does that tell you?", options: ["They already have credentialing software and you shouldn't call", "They use it for patient memberships/rewards/promos—not tracking SCAs, COIs, or TDDD renewals", "They only have 1 employee", "They are a national franchise"], correct: 1 },
+          { id: "q5", type: "mc", tag: "Insider Language", text: "Which phrase builds the most instant trust about HIPAA when talking to a med spa owner?", options: ['"We\'re military-grade HIPAA compliant and integrate with your EHR."', '"We handle all your patient charts safely in the cloud."', '"Zero patient charts, zero PHI, no EHR integration, no BAA needed—strictly staff credentials and clinic permits."', '"Don\'t worry about HIPAA, we\'re just a small startup."'], correct: 2 },
+          { id: "q6", type: "mc", tag: "Validation Signal", text: "Which call response is the STRONGEST real validation signal?", options: ['"That actually sounds really cool, send me a link when it\'s done!"', '"We just use a spreadsheet."', '"Last renewal our malpractice broker held us up for 3 days because a 1099 injector\'s COI and BLS were expired."', '"Good luck with your app!"'], correct: 2 },
+          { id: "q7", type: "open", tag: "Roleplay — Opener", text: "Write your exact 15-second opener out loud for calling Livio Med Spa (Cat 2, multi-provider, injectables + BBL/Moxi lasers). Keep it natural, non-salesy, and peer-to-peer.", hint: "Include: who you are, not selling, Ohio-specific terms, no PHI/BAA, and a quick time ask." },
+          { id: "q8", type: "open", tag: "Roleplay — Objection", text: 'The practice manager says: "We just track all that in a Google Sheet and a binder." How do you respond in 1–2 sentences without pushing or sounding defensive?', hint: "Validate their setup, then ask one sharp question about the part a spreadsheet doesn't do." },
+          { id: "q9", type: "open", tag: "Roleplay — Discovery", text: "You only have 60 seconds left with an 11-person med spa that also offers GLP-1 weight loss. Which 2 questions do you ask to uncover if they have real, payable pain?", hint: "Think about chasing 1099s/staff, past near-misses, DEA/TDDD/SCAs, and willingness to pay." },
+          { id: "q10", type: "open", tag: "Self-Check", text: "What part of these calls still makes you hesitate or feel least confident? (I’ll drill you on this specifically in Level 2.)", hint: "Be brutally honest—no points lost here." }
+        ]
+      }
+    ];
+
