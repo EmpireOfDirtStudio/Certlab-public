@@ -14,6 +14,7 @@
             <li>Who chases 1099/staff renewals when something is about to expire?</li>
             <li>Ever had a close call or audit scramble?</li>
             <li>Roughly how many people/devices/dates are you juggling?</li>
+            <li>Planning to hire more staff/1099s or add devices this year? <span style="color:var(--muted);">(Log growth triggers in Notes.)</span></li>
           </ol>
         </div>
         <div class="card" style="padding:11px 13px;background:var(--panel-2);">
@@ -163,6 +164,7 @@
             <li>"When a 1099 or provider's renewal is coming up, who has to chase them down—and how annoying is it?"</li>
             <li>"Have you ever had a close call—like an expired COI, cert, or agreement holding up a renewal or inspection?"</li>
             <li>"Roughly how many people, devices, or separate expiration dates are you juggling?"</li>
+            <li>"Are you staying around this team size, or planning to bring on more injectors, staff, or devices over the next year?" <span class="hint" style="display:inline;">(If yes, note hiring/1099 growth triggers or new lasers in Notes.)</span></li>
             <li>"If something automatically reminded them with a no-password phone upload link and kept a 1-click audit folder ready, would that be worth a flat monthly fee—or not really a priority?"</li>
           </ol>
         </div>
